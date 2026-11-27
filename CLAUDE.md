@@ -1,0 +1,32 @@
+# AdaptiveHealth — Project Instructions for Claude Code
+
+BIOSTAT 830 | RQ2-only offline policy-value estimation | SPEC v1.0.0, `design_v1`.
+
+## Local sources and execution convention
+
+All planning documents live in `planning/` relative to the repository root:
+
+- `ASSIGNMENT_INSTRUCTIONS.md` — original course instructions and any recorded newer instructor decisions.
+- `SPEC.md` — binding technical/scientific acceptance contract.
+- `PLAN.md` — dependencies, task order, acceptance and human gates.
+- `CLAUDE_PROMPTS.md` — complete task-specific instructions.
+- `INTERVIEW_DECISIONS.md` — approved decisions and unresolved questions.
+- `PROJECT_DESCRIPTION.md` — historical background, not current implementation evidence.
+
+Also consult `planning/FEEDBACK_INTEGRATION.md` (FB-001–005) for instructor feedback, distinguishing course requirements from adopted recommendations. The frozen DEC-001–031 choices govern scientific intent; SPEC operationalizes them. PLAN governs T01–T35 and scientific gates. Earlier RQ1/proposal language is historical, not authorization to learn policies.
+
+Unqualified references to these planning documents resolve to `planning/`; this also supersedes illustrative root-level placements and instructions to copy them into the repository. Do not duplicate them. Other paths (including code, data, tests and output paths) retain their specified meanings; update literal document-read commands accordingly. Do not edit the PEP to accommodate automation. Read full documents when a prompt requires it; otherwise consult the relevant sections. Apply verified newer course instructions and approved decisions; stop on material conflicts, missing required sources or unresolved decisions rather than guessing.
+
+Use the global `/do` skill for one exact executable prompt (or its complete text); follow global operating instructions and skills. Manual checkpoints remain human actions. `TASK_STATUS.md` at the repository root, when present, records actual evidence, blockers and separately recorded human approvals; it is not a substitute for verification. A future `do-all` runner must preserve the same restrictions. Git commits/pushes require separate explicit authorization (e.g. `/git` after review), never implied by `/do`; authentication does not authorize publication or override protected-file rules.
+
+## Scientific invariants
+
+- Independent synthetic one-step decisions, not patient trajectories or clinical evidence. Preserve SPEC §§5–12, known logging propensities and the exact scaled-beta DGP, independent RNG streams, and full/reduced OLS designs. No estimated propensities, normalized IPW, direct-method estimator, cross-fitting, clipping, policy learning, tuning or app.
+- Fixed policies `never`, `always`, `available` have exact population values 16, 19, 19.5 minutes. Estimate only `ipw`, `dr_full`, `dr_reduced`; train each nuisance model on its separate training batch and evaluate all nine estimates on common independent evaluation rows per replication. Analytical truth is not a simulated estimate.
+- Core: balanced logging, n_train = n_eval in {500, 1000, 2000}, B=1000 per size. Complete Level 1 expects 27,000 estimates, 27 summaries, 6,000 OLS diagnostics and two core plots; these are expected counts, not observed results. Use SPEC §§13–19 for metrics, seeds, failure accounting and output contracts. Keep smoke and failed runs distinct from `complete_core`; preserve frozen results and manifests.
+
+## Execution and course boundaries
+
+- Start with the read-only initial repository audit. T01–T28 form the core; gate order is G1 → G3 → G2 → G4 → G5 → G6 → G7. Record actual student approval at each barrier. Review analytical formulas, independence and provenance, not merely test totals.
+- T29–T35 are deferrable and require approved G5 plus explicit scope selection. T32 requires a human-approved pair registry/orientations and uncertainty method or must be deferred. T34 requires the extension gate; revisit affected G6/G7 and T28 if optional results change deliverables.
+- Protect raw/generated large data from Git; preserve reproducibility, AI-use provenance and defect/rerun history. T26–T28 are human-owned: technical evidence, outlines and checks are permitted, not submission-ready report prose, invented results or student sign-offs. Student owns scientific interpretations, final report, slide claims and submission evidence; follow feedback and assignment instructions for permitted assistance.

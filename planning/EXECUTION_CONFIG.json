@@ -1,0 +1,1675 @@
+{
+  "schema_version": 1,
+  "project": "AdaptiveHealth",
+  "course": "BIOSTAT 830",
+  "purpose": "Operational schedule for the future do-all runner; the PEP and applicable verified course decisions remain authoritative. No completion or approval status is asserted.",
+  "paths": {
+    "project_instructions": "CLAUDE.md",
+    "task_status": "TASK_STATUS.md",
+    "planning_directory": "planning",
+    "prompt_library": "planning/CLAUDE_PROMPTS.md",
+    "specification": "planning/SPEC.md",
+    "plan": "planning/PLAN.md",
+    "interview_decisions": "planning/INTERVIEW_DECISIONS.md",
+    "project_description": "planning/PROJECT_DESCRIPTION.md",
+    "assignment_instructions": "planning/ASSIGNMENT_INSTRUCTIONS.md",
+    "supplementary_sources": [
+      "planning/FEEDBACK_INTEGRATION.md"
+    ]
+  },
+  "source_provenance": {
+    "tracker": "Fall_2026_Claude_Code_Execution_Tracker_Dark.html",
+    "tracker_sha256": "66c311fc88182632e09e6692bef119c0fa8108359558536006646d0ca639ca88",
+    "prompt_library_sha256_at_extraction": "2a7c8985cc64a60cf8d6941c9528257dc9ffdde3e5f5beb2820adbc6fdec6037",
+    "source_location_rule": "Resolve exact heading and read the complete prompt and applicable shared instructions; line hints and extraction hash are provenance, not a substitute for validation. Stop if source meaning or task identity conflicts.",
+    "recommendation_source": "Model, effort, context action, task categories and display order copied from the dark-mode tracker; newer reported WearSense permission and supplied SHIFTCheck audit reflected in notes."
+  },
+  "workflow": {
+    "mode": "one_explicitly_requested_task",
+    "display_order_is_dependency_graph": false,
+    "automatic_next_task": false,
+    "require_exact_id": true,
+    "require_source_and_prerequisite_verification": true,
+    "require_applicable_human_approvals": true,
+    "stop_on_failure_or_blocker": true,
+    "git_checkpoint": {
+      "enabled_for_executable_transitions": true,
+      "timing": "before_requested_task_after_pre_clear_if_required",
+      "model": "claude-haiku-5-5",
+      "effort": "low",
+      "scope": "previous_reviewed_authorized_work_only",
+      "require_separate_explicit_git_authorization": true,
+      "require_existing_wsl_github_com_auth": true,
+      "require_https_protocol": true,
+      "skip_if_no_publishable_changes_or_pending_push": true,
+      "never_publish_failed_incomplete_unreviewed_or_restricted_work_automatically": true,
+      "stop_on_failed_required_checkpoint": true,
+      "allow_expected_pending_push_retry": true,
+      "final_checkpoint": "Explicitly review and authorize /git after the final task if publishable changes remain."
+    },
+    "context_management": {
+      "continue": "Resume the intended project session if available and valid; otherwise restore verified project context in a fresh session.",
+      "compact_if_needed": "Check actual history size; compact only if beneficial and supported. Preserve task evidence, constraints, approvals and blockers.",
+      "clear": "Save and review handoff, resolve any authorized Git checkpoint, start fresh session, set task model/effort, then restore verified context before execution.",
+      "require_verified_handoff_before_reset": true,
+      "skip_redundant_model_effort_switches": true,
+      "interactive_commands_are_reference_only": true
+    },
+    "task_status": {
+      "path": "TASK_STATUS.md",
+      "initialize_if_missing": true,
+      "record_actual_outcome_after_each_attempt": true,
+      "record_blockers_and_failed_attempts": true,
+      "human_approval_requires_explicit_evidence": true,
+      "never_infer_implementation_completion_from_config": true
+    },
+    "execution_modes": {
+      "skill_id": "Use the exact source prompt ID with /do or a supported equivalent that preserves all its instructions.",
+      "source_prompt": "No unique /do ID: locate the exact named section and use its complete executable prompt after explicit authorization; do not invent an alias for /do.",
+      "human_only": "No Claude command or Git checkpoint generated for this row; the owner performs and records the review."
+    },
+    "runtime_requirements": "Before use, verify locally installed Claude Code model IDs, effort, permissions, supported session/skill interfaces and Git authentication; this configuration does not implement orchestration or grant authorization."
+  },
+  "project_notes": [
+    "Initial audit is a named source prompt, not an assigned /do ID. Read and execute its full source block only when explicitly requested.",
+    "Core scope T01–T28; gate order G1 → G3 → G2 → G4 → G5 → G6 → G7.",
+    "T29–T35 require approved G5 and explicit optional scope selection; T32 also requires approved method clarification. T35 requires complete T34 and G5 extension evidence. Revisit G6/G7/T28 if optional results change deliverables.",
+    "V1–V7 are supplementary reviews, not replacements for primary tasks."
+  ],
+  "counts": {
+    "total": 55,
+    "primary": 28,
+    "conditional": 7,
+    "supplementary": 20,
+    "skill_id": 49,
+    "source_prompt": 6,
+    "human_only": 0
+  },
+  "tasks": [
+    {
+      "id": "Initial audit",
+      "category": "setup",
+      "description": "Initial read-only repository audit",
+      "execution_mode": "source_prompt",
+      "model": "claude-sonnet-5-5",
+      "effort": "medium",
+      "context_action": "continue",
+      "git_checkpoint": true,
+      "interactive_commands_before_prompt": [
+        "/model claude-haiku-5-5",
+        "/effort low",
+        "/git",
+        "/model claude-sonnet-5-5",
+        "/effort medium"
+      ],
+      "interactive_invocation": null,
+      "source": {
+        "path": "planning/CLAUDE_PROMPTS.md",
+        "section_heading": "## 3. Initial Claude Code repository-audit prompt (read-only; before T01)",
+        "line_hint": 34
+      },
+      "human_review": "Check sources, conflicts, repository/environment inventory and missing prerequisites; approve the initial CLAUDE.md separately.",
+      "notes": "No assigned ID: paste the complete source block manually.",
+      "requires_failure_details": false,
+      "repeatable_on_authorized_need": false,
+      "requires_explicit_optional_scope": false
+    },
+    {
+      "id": "T01",
+      "category": "primary",
+      "description": "Initialize minimal repository and pinned test environment",
+      "execution_mode": "skill_id",
+      "model": "claude-haiku-5-5",
+      "effort": "low",
+      "context_action": "continue",
+      "git_checkpoint": true,
+      "interactive_commands_before_prompt": [
+        "/model claude-haiku-5-5",
+        "/effort low",
+        "/git",
+        "/model claude-haiku-5-5",
+        "/effort low"
+      ],
+      "interactive_invocation": "/do T01",
+      "source": {
+        "path": "planning/CLAUDE_PROMPTS.md",
+        "section_heading": "### Claude Code Task T01 — Initialize minimal repository and pinned test environment",
+        "line_hint": 119
+      },
+      "human_review": "Student approves environment record and independently runs setup once. Environment resolves, import/tests succeed and pinned transitive dependencies can be reproduced.",
+      "notes": "",
+      "requires_failure_details": false,
+      "repeatable_on_authorized_need": false,
+      "requires_explicit_optional_scope": false
+    },
+    {
+      "id": "T02",
+      "category": "primary",
+      "description": "Frozen configuration and smoke/final modes",
+      "execution_mode": "skill_id",
+      "model": "claude-sonnet-5-5",
+      "effort": "medium",
+      "context_action": "continue",
+      "git_checkpoint": true,
+      "interactive_commands_before_prompt": [
+        "/model claude-haiku-5-5",
+        "/effort low",
+        "/git",
+        "/model claude-sonnet-5-5",
+        "/effort medium"
+      ],
+      "interactive_invocation": "/do T02",
+      "source": {
+        "path": "planning/CLAUDE_PROMPTS.md",
+        "section_heading": "### Claude Code Task T02 — Frozen configuration and smoke/final modes",
+        "line_hint": 175
+      },
+      "human_review": "Student checks constant-by-constant comparison before G1. All valid/invalid config fixtures pass; accepted configuration has deterministic fingerprint.",
+      "notes": "",
+      "requires_failure_details": false,
+      "repeatable_on_authorized_need": false,
+      "requires_explicit_optional_scope": false
+    },
+    {
+      "id": "T03",
+      "category": "primary",
+      "description": "Deterministic independent RNG stream mapping",
+      "execution_mode": "skill_id",
+      "model": "claude-opus-5-5",
+      "effort": "medium",
+      "context_action": "continue",
+      "git_checkpoint": true,
+      "interactive_commands_before_prompt": [
+        "/model claude-haiku-5-5",
+        "/effort low",
+        "/git",
+        "/model claude-opus-5-5",
+        "/effort medium"
+      ],
+      "interactive_invocation": "/do T03",
+      "source": {
+        "path": "planning/CLAUDE_PROMPTS.md",
+        "section_heading": "### Claude Code Task T03 — Deterministic independent RNG stream mapping",
+        "line_hint": 231
+      },
+      "human_review": "Student reviews exact code/codes in SPEC §18.2. Stream keys collision-free for full planned grid and replay unchanged by loop order.",
+      "notes": "",
+      "requires_failure_details": false,
+      "repeatable_on_authorized_need": false,
+      "requires_explicit_optional_scope": false
+    },
+    {
+      "id": "T04",
+      "category": "primary",
+      "description": "Typed observation batches and provenance checks",
+      "execution_mode": "skill_id",
+      "model": "claude-sonnet-5-5",
+      "effort": "medium",
+      "context_action": "continue",
+      "git_checkpoint": true,
+      "interactive_commands_before_prompt": [
+        "/model claude-haiku-5-5",
+        "/effort low",
+        "/git",
+        "/model claude-sonnet-5-5",
+        "/effort medium"
+      ],
+      "interactive_invocation": "/do T04",
+      "source": {
+        "path": "planning/CLAUDE_PROMPTS.md",
+        "section_heading": "### Claude Code Task T04 — Typed observation batches and provenance checks",
+        "line_hint": 287
+      },
+      "human_review": "Student examines two sample batch descriptors and a negative lineage fixture. Every accepted batch has aligned length-n arrays and distinct train/eval split IDs.",
+      "notes": "",
+      "requires_failure_details": false,
+      "repeatable_on_authorized_need": false,
+      "requires_explicit_optional_scope": false
+    },
+    {
+      "id": "T05",
+      "category": "primary",
+      "description": "Pure context, reward-mean and moment calculations",
+      "execution_mode": "skill_id",
+      "model": "claude-sonnet-5-5",
+      "effort": "medium",
+      "context_action": "compact_if_needed",
+      "git_checkpoint": true,
+      "interactive_commands_before_prompt": [
+        "/model claude-haiku-5-5",
+        "/effort low",
+        "/git",
+        "/context",
+        "/compact",
+        "/model claude-sonnet-5-5",
+        "/effort medium"
+      ],
+      "interactive_invocation": "/do T05",
+      "source": {
+        "path": "planning/CLAUDE_PROMPTS.md",
+        "section_heading": "### Claude Code Task T05 — Pure context, reward-mean and moment calculations",
+        "line_hint": 343
+      },
+      "human_review": "Student verifies conditional-effect table by hand before G1. Exact identities pass and all context screening outcomes are recorded.",
+      "notes": "",
+      "requires_failure_details": false,
+      "repeatable_on_authorized_need": false,
+      "requires_explicit_optional_scope": false
+    },
+    {
+      "id": "T06",
+      "category": "primary",
+      "description": "Known logging assignments and propensities",
+      "execution_mode": "skill_id",
+      "model": "claude-sonnet-5-5",
+      "effort": "medium",
+      "context_action": "continue",
+      "git_checkpoint": true,
+      "interactive_commands_before_prompt": [
+        "/model claude-haiku-5-5",
+        "/effort low",
+        "/git",
+        "/model claude-sonnet-5-5",
+        "/effort medium"
+      ],
+      "interactive_invocation": "/do T06",
+      "source": {
+        "path": "planning/CLAUDE_PROMPTS.md",
+        "section_heading": "### Claude Code Task T06 — Known logging assignments and propensities",
+        "line_hint": 399
+      },
+      "human_review": "Student signs off four-cell propensity truth table. Assignment/probability identity and seeded randomization checks pass or are transparently triaged.",
+      "notes": "",
+      "requires_failure_details": false,
+      "repeatable_on_authorized_need": false,
+      "requires_explicit_optional_scope": false
+    },
+    {
+      "id": "T07",
+      "category": "primary",
+      "description": "Scaled-beta rewards and complete independent batches",
+      "execution_mode": "skill_id",
+      "model": "claude-opus-5-5",
+      "effort": "medium",
+      "context_action": "continue",
+      "git_checkpoint": true,
+      "interactive_commands_before_prompt": [
+        "/model claude-haiku-5-5",
+        "/effort low",
+        "/git",
+        "/model claude-opus-5-5",
+        "/effort medium"
+      ],
+      "interactive_invocation": "/do T07",
+      "source": {
+        "path": "planning/CLAUDE_PROMPTS.md",
+        "section_heading": "### Claude Code Task T07 — Scaled-beta rewards and complete independent batches",
+        "line_hint": 455
+      },
+      "human_review": "MANDATORY G1 review: student verifies sample schema, action and conditional reward moments. G1 evidence: TEST-002…007 hard tests pass, all seeded stochastic screens pass or have documented resolution.",
+      "notes": "",
+      "requires_failure_details": false,
+      "repeatable_on_authorized_need": false,
+      "requires_explicit_optional_scope": false
+    },
+    {
+      "id": "G1",
+      "category": "gate",
+      "description": "DGP validity",
+      "execution_mode": "skill_id",
+      "model": "claude-opus-5-5",
+      "effort": "medium",
+      "context_action": "continue",
+      "git_checkpoint": true,
+      "interactive_commands_before_prompt": [
+        "/model claude-haiku-5-5",
+        "/effort low",
+        "/git",
+        "/model claude-opus-5-5",
+        "/effort medium"
+      ],
+      "interactive_invocation": "/do G1",
+      "source": {
+        "path": "planning/CLAUDE_PROMPTS.md",
+        "section_heading": "### Scientific gate G1 — DGP validity",
+        "line_hint": 2083
+      },
+      "human_review": "Independently inspect context/reward moments, propensity truth table, seed/split lineage and hard-test versus stochastic-screen dispositions.",
+      "notes": "Separate evidence review; human approval is required. ",
+      "requires_failure_details": false,
+      "repeatable_on_authorized_need": false,
+      "requires_explicit_optional_scope": false
+    },
+    {
+      "id": "T08",
+      "category": "primary",
+      "description": "Three immutable deterministic target policies",
+      "execution_mode": "skill_id",
+      "model": "claude-haiku-5-5",
+      "effort": "low",
+      "context_action": "compact_if_needed",
+      "git_checkpoint": true,
+      "interactive_commands_before_prompt": [
+        "/model claude-haiku-5-5",
+        "/effort low",
+        "/git",
+        "/context",
+        "/compact",
+        "/model claude-haiku-5-5",
+        "/effort low"
+      ],
+      "interactive_invocation": "/do T08",
+      "source": {
+        "path": "planning/CLAUDE_PROMPTS.md",
+        "section_heading": "### Claude Code Task T08 — Three immutable deterministic target policies",
+        "line_hint": 511
+      },
+      "human_review": "Student hand-checks representative contexts. All three policies return precisely specified binary actions and reject others.",
+      "notes": "",
+      "requires_failure_details": false,
+      "repeatable_on_authorized_need": false,
+      "requires_explicit_optional_scope": false
+    },
+    {
+      "id": "T09",
+      "category": "primary",
+      "description": "Exact analytical population truth registry",
+      "execution_mode": "skill_id",
+      "model": "claude-opus-5-5",
+      "effort": "medium",
+      "context_action": "continue",
+      "git_checkpoint": true,
+      "interactive_commands_before_prompt": [
+        "/model claude-haiku-5-5",
+        "/effort low",
+        "/git",
+        "/model claude-opus-5-5",
+        "/effort medium"
+      ],
+      "interactive_invocation": "/do T09",
+      "source": {
+        "path": "planning/CLAUDE_PROMPTS.md",
+        "section_heading": "### Claude Code Task T09 — Exact analytical population truth registry",
+        "line_hint": 567
+      },
+      "human_review": "MANDATORY G3 review by student with independent algebra. G3 evidence: exact algebra and SPEC TEST-009/030 pass; student certifies policy/truth mapping.",
+      "notes": "",
+      "requires_failure_details": false,
+      "repeatable_on_authorized_need": false,
+      "requires_explicit_optional_scope": false
+    },
+    {
+      "id": "G3",
+      "category": "gate",
+      "description": "Ground-truth correctness",
+      "execution_mode": "skill_id",
+      "model": "claude-opus-5-5",
+      "effort": "medium",
+      "context_action": "continue",
+      "git_checkpoint": true,
+      "interactive_commands_before_prompt": [
+        "/model claude-haiku-5-5",
+        "/effort low",
+        "/git",
+        "/model claude-opus-5-5",
+        "/effort medium"
+      ],
+      "interactive_invocation": "/do G3",
+      "source": {
+        "path": "planning/CLAUDE_PROMPTS.md",
+        "section_heading": "### Scientific gate G3 — Ground-truth correctness",
+        "line_hint": 2105
+      },
+      "human_review": "Recompute exact policy truths 16, 19, 19.5 by algebra; confirm fixed population targets and signed approval.",
+      "notes": "Separate evidence review; human approval is required. ",
+      "requires_failure_details": false,
+      "repeatable_on_authorized_need": false,
+      "requires_explicit_optional_scope": false
+    },
+    {
+      "id": "T10",
+      "category": "primary",
+      "description": "Explicit full/reduced OLS designs and stable solver",
+      "execution_mode": "skill_id",
+      "model": "claude-opus-5-5",
+      "effort": "medium",
+      "context_action": "clear",
+      "git_checkpoint": true,
+      "interactive_commands_before_prompt": [
+        "/pre-clear",
+        "/model claude-haiku-5-5",
+        "/effort low",
+        "/git",
+        "/clear",
+        "/model claude-opus-5-5",
+        "/effort medium",
+        "/post-clear"
+      ],
+      "interactive_invocation": "/do T10",
+      "source": {
+        "path": "planning/CLAUDE_PROMPTS.md",
+        "section_heading": "### Claude Code Task T10 — Explicit full/reduced OLS designs and stable solver",
+        "line_hint": 623
+      },
+      "human_review": "Student reviews explicit feature-order table and rank policy. Stable solver matches fixtures and records exactly two fit types.",
+      "notes": "",
+      "requires_failure_details": false,
+      "repeatable_on_authorized_need": false,
+      "requires_explicit_optional_scope": false
+    },
+    {
+      "id": "T11",
+      "category": "primary",
+      "description": "Counterfactual predictions and nonleakage controls",
+      "execution_mode": "skill_id",
+      "model": "claude-opus-5-5",
+      "effort": "medium",
+      "context_action": "continue",
+      "git_checkpoint": true,
+      "interactive_commands_before_prompt": [
+        "/model claude-haiku-5-5",
+        "/effort low",
+        "/git",
+        "/model claude-opus-5-5",
+        "/effort medium"
+      ],
+      "interactive_invocation": "/do T11",
+      "source": {
+        "path": "planning/CLAUDE_PROMPTS.md",
+        "section_heading": "### Claude Code Task T11 — Counterfactual predictions and nonleakage controls",
+        "line_hint": 679
+      },
+      "human_review": "MANDATORY statistical review of TEST-012/014 evidence. All counterfactual fixtures and negative provenance cases pass; TEST-014 invariance verified.",
+      "notes": "",
+      "requires_failure_details": false,
+      "repeatable_on_authorized_need": false,
+      "requires_explicit_optional_scope": false
+    },
+    {
+      "id": "T12",
+      "category": "primary",
+      "description": "Ordinary Horvitz–Thompson IPW",
+      "execution_mode": "skill_id",
+      "model": "claude-sonnet-5-5",
+      "effort": "medium",
+      "context_action": "continue",
+      "git_checkpoint": true,
+      "interactive_commands_before_prompt": [
+        "/model claude-haiku-5-5",
+        "/effort low",
+        "/git",
+        "/model claude-sonnet-5-5",
+        "/effort medium"
+      ],
+      "interactive_invocation": "/do T12",
+      "source": {
+        "path": "planning/CLAUDE_PROMPTS.md",
+        "section_heading": "### Claude Code Task T12 — Ordinary Horvitz–Thompson IPW",
+        "line_hint": 735
+      },
+      "human_review": "MANDATORY hand arithmetic check and signature review. All hand score and invalid-input cases pass with no estimator range cap.",
+      "notes": "",
+      "requires_failure_details": false,
+      "repeatable_on_authorized_need": false,
+      "requires_explicit_optional_scope": false
+    },
+    {
+      "id": "T13",
+      "category": "primary",
+      "description": "DR score and two approved nuisance variants",
+      "execution_mode": "skill_id",
+      "model": "claude-opus-5-5",
+      "effort": "medium",
+      "context_action": "continue",
+      "git_checkpoint": true,
+      "interactive_commands_before_prompt": [
+        "/model claude-haiku-5-5",
+        "/effort low",
+        "/git",
+        "/model claude-opus-5-5",
+        "/effort medium"
+      ],
+      "interactive_invocation": "/do T13",
+      "source": {
+        "path": "planning/CLAUDE_PROMPTS.md",
+        "section_heading": "### Claude Code Task T13 — DR score and two approved nuisance variants",
+        "line_hint": 791
+      },
+      "human_review": "MANDATORY student reproduces one DR score on paper. Both approved DR paths reproduce hand scores and preserve finite values even outside [0,60].",
+      "notes": "",
+      "requires_failure_details": false,
+      "repeatable_on_authorized_need": false,
+      "requires_explicit_optional_scope": false
+    },
+    {
+      "id": "T14",
+      "category": "primary",
+      "description": "Independent formula, input and leakage audit",
+      "execution_mode": "skill_id",
+      "model": "claude-fable-5-2",
+      "effort": "medium",
+      "context_action": "clear",
+      "git_checkpoint": true,
+      "interactive_commands_before_prompt": [
+        "/pre-clear",
+        "/model claude-haiku-5-5",
+        "/effort low",
+        "/git",
+        "/clear",
+        "/model claude-fable-5-2",
+        "/effort medium",
+        "/post-clear"
+      ],
+      "interactive_invocation": "/do T14",
+      "source": {
+        "path": "planning/CLAUDE_PROMPTS.md",
+        "section_heading": "### Claude Code Task T14 — Independent formula, input and leakage audit",
+        "line_hint": 847
+      },
+      "human_review": "MANDATORY G2 independent human verification of two toy IPW/DR calculations. G2 only after all estimator hard tests pass and human calculation is signed off.",
+      "notes": "",
+      "requires_failure_details": false,
+      "repeatable_on_authorized_need": false,
+      "requires_explicit_optional_scope": false
+    },
+    {
+      "id": "G2",
+      "category": "gate",
+      "description": "Estimator correctness and leakage",
+      "execution_mode": "skill_id",
+      "model": "claude-fable-5-2",
+      "effort": "medium",
+      "context_action": "continue",
+      "git_checkpoint": true,
+      "interactive_commands_before_prompt": [
+        "/model claude-haiku-5-5",
+        "/effort low",
+        "/git",
+        "/model claude-fable-5-2",
+        "/effort medium"
+      ],
+      "interactive_invocation": "/do G2",
+      "source": {
+        "path": "planning/CLAUDE_PROMPTS.md",
+        "section_heading": "### Scientific gate G2 — Estimator correctness and leakage",
+        "line_hint": 2127
+      },
+      "human_review": "Recompute two toy IPW/DR examples independently; verify observed-action propensity, OLS columns and held-out invariance.",
+      "notes": "Separate evidence review; human approval is required. Do not duplicate T14 evidence unnecessarily.",
+      "requires_failure_details": false,
+      "repeatable_on_authorized_need": false,
+      "requires_explicit_optional_scope": false
+    },
+    {
+      "id": "T15",
+      "category": "primary",
+      "description": "One-replication scientific execution path",
+      "execution_mode": "skill_id",
+      "model": "claude-sonnet-5-5",
+      "effort": "medium",
+      "context_action": "continue",
+      "git_checkpoint": true,
+      "interactive_commands_before_prompt": [
+        "/model claude-haiku-5-5",
+        "/effort low",
+        "/git",
+        "/model claude-sonnet-5-5",
+        "/effort medium"
+      ],
+      "interactive_invocation": "/do T15",
+      "source": {
+        "path": "planning/CLAUDE_PROMPTS.md",
+        "section_heading": "### Claude Code Task T15 — One-replication scientific execution path",
+        "line_hint": 903
+      },
+      "human_review": "Student reviews the nine-row example and split lineage before first CLI. Exact nine rows, one eval split, two train-only fits and valid estimate–truth alignment.",
+      "notes": "",
+      "requires_failure_details": false,
+      "repeatable_on_authorized_need": false,
+      "requires_explicit_optional_scope": false
+    },
+    {
+      "id": "T16",
+      "category": "primary",
+      "description": "Primary output schemas and collision-safe persistence",
+      "execution_mode": "skill_id",
+      "model": "claude-sonnet-5-5",
+      "effort": "medium",
+      "context_action": "continue",
+      "git_checkpoint": true,
+      "interactive_commands_before_prompt": [
+        "/model claude-haiku-5-5",
+        "/effort low",
+        "/git",
+        "/model claude-sonnet-5-5",
+        "/effort medium"
+      ],
+      "interactive_invocation": "/do T16",
+      "source": {
+        "path": "planning/CLAUDE_PROMPTS.md",
+        "section_heading": "### Claude Code Task T16 — Primary output schemas and collision-safe persistence",
+        "line_hint": 959
+      },
+      "human_review": "Student checks sample files and manifests before any full run. Atomic output files re-read to identical numeric values; metadata and failure statuses accurate.",
+      "notes": "",
+      "requires_failure_details": false,
+      "repeatable_on_authorized_need": false,
+      "requires_explicit_optional_scope": false
+    },
+    {
+      "id": "T17",
+      "category": "primary",
+      "description": "Minimal CLI and saved one-run smoke experiment",
+      "execution_mode": "skill_id",
+      "model": "claude-sonnet-5-5",
+      "effort": "medium",
+      "context_action": "continue",
+      "git_checkpoint": true,
+      "interactive_commands_before_prompt": [
+        "/model claude-haiku-5-5",
+        "/effort low",
+        "/git",
+        "/model claude-sonnet-5-5",
+        "/effort medium"
+      ],
+      "interactive_invocation": "/do T17",
+      "source": {
+        "path": "planning/CLAUDE_PROMPTS.md",
+        "section_heading": "### Claude Code Task T17 — Minimal CLI and saved one-run smoke experiment",
+        "line_hint": 1015
+      },
+      "human_review": "Student runs actual CLI and inspects nine-row result; not a scientific conclusion. All files exist, roundtrip, status smoke_only, and complete pipeline can be rerun.",
+      "notes": "",
+      "requires_failure_details": false,
+      "repeatable_on_authorized_need": false,
+      "requires_explicit_optional_scope": false
+    },
+    {
+      "id": "T18",
+      "category": "primary",
+      "description": "Single-run integration and failure-injection gate",
+      "execution_mode": "skill_id",
+      "model": "claude-opus-5-5",
+      "effort": "medium",
+      "context_action": "continue",
+      "git_checkpoint": true,
+      "interactive_commands_before_prompt": [
+        "/model claude-haiku-5-5",
+        "/effort low",
+        "/git",
+        "/model claude-opus-5-5",
+        "/effort medium"
+      ],
+      "interactive_invocation": "/do T18",
+      "source": {
+        "path": "planning/CLAUDE_PROMPTS.md",
+        "section_heading": "### Claude Code Task T18 — Single-run integration and failure-injection gate",
+        "line_hint": 1071
+      },
+      "human_review": "MANDATORY G4 human review; approval before implementing/running repeated simulation. G4 passes only with reproducible saved single-run, all prior hard gates and fail-closed behavior.",
+      "notes": "",
+      "requires_failure_details": false,
+      "repeatable_on_authorized_need": false,
+      "requires_explicit_optional_scope": false
+    },
+    {
+      "id": "G4",
+      "category": "gate",
+      "description": "Single-run integration",
+      "execution_mode": "skill_id",
+      "model": "claude-opus-5-5",
+      "effort": "medium",
+      "context_action": "continue",
+      "git_checkpoint": true,
+      "interactive_commands_before_prompt": [
+        "/model claude-haiku-5-5",
+        "/effort low",
+        "/git",
+        "/model claude-opus-5-5",
+        "/effort medium"
+      ],
+      "interactive_invocation": "/do G4",
+      "source": {
+        "path": "planning/CLAUDE_PROMPTS.md",
+        "section_heading": "### Scientific gate G4 — Single-run integration",
+        "line_hint": 2149
+      },
+      "human_review": "Inspect nine estimates, one evaluation split, two train-only fits, manifests and fail-closed negative tests.",
+      "notes": "Separate evidence review; human approval is required. ",
+      "requires_failure_details": false,
+      "repeatable_on_authorized_need": false,
+      "requires_explicit_optional_scope": false
+    },
+    {
+      "id": "T19",
+      "category": "primary",
+      "description": "Repeated-replication runner with fail-closed accounting",
+      "execution_mode": "skill_id",
+      "model": "claude-sonnet-5-5",
+      "effort": "medium",
+      "context_action": "clear",
+      "git_checkpoint": true,
+      "interactive_commands_before_prompt": [
+        "/pre-clear",
+        "/model claude-haiku-5-5",
+        "/effort low",
+        "/git",
+        "/clear",
+        "/model claude-sonnet-5-5",
+        "/effort medium",
+        "/post-clear"
+      ],
+      "interactive_invocation": "/do T19",
+      "source": {
+        "path": "planning/CLAUDE_PROMPTS.md",
+        "section_heading": "### Claude Code Task T19 — Repeated-replication runner with fail-closed accounting",
+        "line_hint": 1127
+      },
+      "human_review": "Student checks replication accounting and failure behavior. All loop indices 1..B, cardinality and error propagation tested; no partial condition treated as complete.",
+      "notes": "",
+      "requires_failure_details": false,
+      "repeatable_on_authorized_need": false,
+      "requires_explicit_optional_scope": false
+    },
+    {
+      "id": "T20",
+      "category": "primary",
+      "description": "Repeated-simulation summary metrics and analytic joins",
+      "execution_mode": "skill_id",
+      "model": "claude-sonnet-5-5",
+      "effort": "medium",
+      "context_action": "continue",
+      "git_checkpoint": true,
+      "interactive_commands_before_prompt": [
+        "/model claude-haiku-5-5",
+        "/effort low",
+        "/git",
+        "/model claude-sonnet-5-5",
+        "/effort medium"
+      ],
+      "interactive_invocation": "/do T20",
+      "source": {
+        "path": "planning/CLAUDE_PROMPTS.md",
+        "section_heading": "### Claude Code Task T20 — Repeated-simulation summary metrics and analytic joins",
+        "line_hint": 1183
+      },
+      "human_review": "Student hand-calculates metric fixture before full core execution. Every valid complete cell produces one finite row; incomplete cell rejected.",
+      "notes": "",
+      "requires_failure_details": false,
+      "repeatable_on_authorized_need": false,
+      "requires_explicit_optional_scope": false
+    },
+    {
+      "id": "T21",
+      "category": "primary",
+      "description": "Scientific screening and machine-readable triage system",
+      "execution_mode": "skill_id",
+      "model": "claude-opus-5-5",
+      "effort": "medium",
+      "context_action": "continue",
+      "git_checkpoint": true,
+      "interactive_commands_before_prompt": [
+        "/model claude-haiku-5-5",
+        "/effort low",
+        "/git",
+        "/model claude-opus-5-5",
+        "/effort medium"
+      ],
+      "interactive_invocation": "/do T21",
+      "source": {
+        "path": "planning/CLAUDE_PROMPTS.md",
+        "section_heading": "### Claude Code Task T21 — Scientific screening and machine-readable triage system",
+        "line_hint": 1239
+      },
+      "human_review": "Student reviews all prespecified thresholds and flags before interpreting results. Hard errors abort; every stochastic flag either resolved with evidence or blocks complete_core/scientific claims.",
+      "notes": "",
+      "requires_failure_details": false,
+      "repeatable_on_authorized_need": false,
+      "requires_explicit_optional_scope": false
+    },
+    {
+      "id": "T22",
+      "category": "primary",
+      "description": "Execute and validate complete balanced Level 1",
+      "execution_mode": "skill_id",
+      "model": "claude-sonnet-5-5",
+      "effort": "medium",
+      "context_action": "compact_if_needed",
+      "git_checkpoint": true,
+      "interactive_commands_before_prompt": [
+        "/model claude-haiku-5-5",
+        "/effort low",
+        "/git",
+        "/context",
+        "/compact",
+        "/model claude-sonnet-5-5",
+        "/effort medium"
+      ],
+      "interactive_invocation": "/do T22",
+      "source": {
+        "path": "planning/CLAUDE_PROMPTS.md",
+        "section_heading": "### Claude Code Task T22 — Execute and validate complete balanced Level 1",
+        "line_hint": 1295
+      },
+      "human_review": "MANDATORY student audits counts, selected raw replication recomputations and anomaly log. Actual outputs complete and all hard checks passed, with anomalies resolved; else mark failed and correct/rerun affected runs.",
+      "notes": "",
+      "requires_failure_details": false,
+      "repeatable_on_authorized_need": false,
+      "requires_explicit_optional_scope": false
+    },
+    {
+      "id": "T23",
+      "category": "primary",
+      "description": "Clean-run reproducibility and G5 audit",
+      "execution_mode": "skill_id",
+      "model": "claude-opus-5-5",
+      "effort": "medium",
+      "context_action": "clear",
+      "git_checkpoint": true,
+      "interactive_commands_before_prompt": [
+        "/pre-clear",
+        "/model claude-haiku-5-5",
+        "/effort low",
+        "/git",
+        "/clear",
+        "/model claude-opus-5-5",
+        "/effort medium",
+        "/post-clear"
+      ],
+      "interactive_invocation": "/do T23",
+      "source": {
+        "path": "planning/CLAUDE_PROMPTS.md",
+        "section_heading": "### Claude Code Task T23 — Clean-run reproducibility and G5 audit",
+        "line_hint": 1351
+      },
+      "human_review": "MANDATORY G5: student runs command, inspects checksum/numeric-diff report and signs off. G5 passes only after independently replayed core and complete statistical/result accounting.",
+      "notes": "",
+      "requires_failure_details": false,
+      "repeatable_on_authorized_need": false,
+      "requires_explicit_optional_scope": false
+    },
+    {
+      "id": "G5",
+      "category": "gate",
+      "description": "Repeated-simulation validity",
+      "execution_mode": "skill_id",
+      "model": "claude-opus-5-5",
+      "effort": "medium",
+      "context_action": "continue",
+      "git_checkpoint": true,
+      "interactive_commands_before_prompt": [
+        "/model claude-haiku-5-5",
+        "/effort low",
+        "/git",
+        "/model claude-opus-5-5",
+        "/effort medium"
+      ],
+      "interactive_invocation": "/do G5",
+      "source": {
+        "path": "planning/CLAUDE_PROMPTS.md",
+        "section_heading": "### Scientific gate G5 — Repeated-simulation validity",
+        "line_hint": 2171
+      },
+      "human_review": "Verify 27,000 estimates, 27 summaries, 6,000 fit diagnostics, replay evidence and resolved anomalies.",
+      "notes": "Separate evidence review; human approval is required. ",
+      "requires_failure_details": false,
+      "repeatable_on_authorized_need": false,
+      "requires_explicit_optional_scope": false
+    },
+    {
+      "id": "T24",
+      "category": "primary",
+      "description": "Auditable core scientific table and two figures",
+      "execution_mode": "skill_id",
+      "model": "claude-sonnet-5-5",
+      "effort": "medium",
+      "context_action": "continue",
+      "git_checkpoint": true,
+      "interactive_commands_before_prompt": [
+        "/model claude-haiku-5-5",
+        "/effort low",
+        "/git",
+        "/model claude-sonnet-5-5",
+        "/effort medium"
+      ],
+      "interactive_invocation": "/do T24",
+      "source": {
+        "path": "planning/CLAUDE_PROMPTS.md",
+        "section_heading": "### Claude Code Task T24 — Auditable core scientific table and two figures",
+        "line_hint": 1407
+      },
+      "human_review": "Student inspects plots against at least three table cells and reviews all caption wording. Figure/table regeneration yields stable auditable labeling and G6 evidence.",
+      "notes": "",
+      "requires_failure_details": false,
+      "repeatable_on_authorized_need": false,
+      "requires_explicit_optional_scope": false
+    },
+    {
+      "id": "T25",
+      "category": "primary",
+      "description": "Reproducibility README, scope limits and AI-use provenance",
+      "execution_mode": "skill_id",
+      "model": "claude-haiku-5-5",
+      "effort": "low",
+      "context_action": "continue",
+      "git_checkpoint": true,
+      "interactive_commands_before_prompt": [
+        "/model claude-haiku-5-5",
+        "/effort low",
+        "/git",
+        "/model claude-haiku-5-5",
+        "/effort low"
+      ],
+      "interactive_invocation": "/do T25",
+      "source": {
+        "path": "planning/CLAUDE_PROMPTS.md",
+        "section_heading": "### Claude Code Task T25 — Reproducibility README, scope limits and AI-use provenance",
+        "line_hint": 1463
+      },
+      "human_review": "MANDATORY student authors/approves disclosure and verifies READMEs claims. Reviewed docs reproduce real setup and avoid unsupported scientific or course claims.",
+      "notes": "",
+      "requires_failure_details": false,
+      "repeatable_on_authorized_need": false,
+      "requires_explicit_optional_scope": false
+    },
+    {
+      "id": "G6",
+      "category": "gate",
+      "description": "Scientific results readiness",
+      "execution_mode": "skill_id",
+      "model": "claude-opus-5-5",
+      "effort": "medium",
+      "context_action": "continue",
+      "git_checkpoint": true,
+      "interactive_commands_before_prompt": [
+        "/model claude-haiku-5-5",
+        "/effort low",
+        "/git",
+        "/model claude-opus-5-5",
+        "/effort medium"
+      ],
+      "interactive_invocation": "/do G6",
+      "source": {
+        "path": "planning/CLAUDE_PROMPTS.md",
+        "section_heading": "### Scientific gate G6 — Scientific results readiness",
+        "line_hint": 2193
+      },
+      "human_review": "Spot-check figures against tables, scope and captions; ensure claims reflect actual results.",
+      "notes": "Separate evidence review; human approval is required. ",
+      "requires_failure_details": false,
+      "repeatable_on_authorized_need": false,
+      "requires_explicit_optional_scope": false
+    },
+    {
+      "id": "T26",
+      "category": "primary",
+      "description": "Presentation-support materials and scientific rehearsal",
+      "execution_mode": "skill_id",
+      "model": "claude-sonnet-5-5",
+      "effort": "medium",
+      "context_action": "clear",
+      "git_checkpoint": true,
+      "interactive_commands_before_prompt": [
+        "/pre-clear",
+        "/model claude-haiku-5-5",
+        "/effort low",
+        "/git",
+        "/clear",
+        "/model claude-sonnet-5-5",
+        "/effort medium",
+        "/post-clear"
+      ],
+      "interactive_invocation": "/do T26",
+      "source": {
+        "path": "planning/CLAUDE_PROMPTS.md",
+        "section_heading": "### Claude Code Task T26 — Presentation-support materials and scientific rehearsal",
+        "line_hint": 1519
+      },
+      "human_review": "HUMAN-OWNED: student verifies homepage, chooses claims, rehearses and presents. Presentation materials reviewed, rehearsed and ready for confirmed schedule.",
+      "notes": "",
+      "requires_failure_details": false,
+      "repeatable_on_authorized_need": false,
+      "requires_explicit_optional_scope": false
+    },
+    {
+      "id": "T27",
+      "category": "primary",
+      "description": "Student-authored report preparation and claim verification",
+      "execution_mode": "skill_id",
+      "model": "claude-opus-5-5",
+      "effort": "medium",
+      "context_action": "continue",
+      "git_checkpoint": true,
+      "interactive_commands_before_prompt": [
+        "/model claude-haiku-5-5",
+        "/effort low",
+        "/git",
+        "/model claude-opus-5-5",
+        "/effort medium"
+      ],
+      "interactive_invocation": "/do T27",
+      "source": {
+        "path": "planning/CLAUDE_PROMPTS.md",
+        "section_heading": "### Claude Code Task T27 — Student-authored report preparation and claim verification",
+        "line_hint": 1575
+      },
+      "human_review": "HUMAN-OWNED: independently write, revise, cite, and approve report. Student signs report authorship and factual verification; outline itself does not count as report completion.",
+      "notes": "",
+      "requires_failure_details": false,
+      "repeatable_on_authorized_need": false,
+      "requires_explicit_optional_scope": false
+    },
+    {
+      "id": "T28",
+      "category": "primary",
+      "description": "Final package, integrity, course-submission verification",
+      "execution_mode": "skill_id",
+      "model": "claude-sonnet-5-5",
+      "effort": "medium",
+      "context_action": "compact_if_needed",
+      "git_checkpoint": true,
+      "interactive_commands_before_prompt": [
+        "/model claude-haiku-5-5",
+        "/effort low",
+        "/git",
+        "/context",
+        "/compact",
+        "/model claude-sonnet-5-5",
+        "/effort medium"
+      ],
+      "interactive_invocation": "/do T28",
+      "source": {
+        "path": "planning/CLAUDE_PROMPTS.md",
+        "section_heading": "### Claude Code Task T28 — Final package, integrity, course-submission verification",
+        "line_hint": 1631
+      },
+      "human_review": "HUMAN-OWNED: course-site verification, final upload, receipts and sign-off. G7 passes only after student has checked required uploads/receipts; code alone cannot pass course-deliverable gate.",
+      "notes": "",
+      "requires_failure_details": false,
+      "repeatable_on_authorized_need": false,
+      "requires_explicit_optional_scope": false
+    },
+    {
+      "id": "G7",
+      "category": "gate",
+      "description": "Deliverable readiness",
+      "execution_mode": "skill_id",
+      "model": "claude-sonnet-5-5",
+      "effort": "medium",
+      "context_action": "continue",
+      "git_checkpoint": true,
+      "interactive_commands_before_prompt": [
+        "/model claude-haiku-5-5",
+        "/effort low",
+        "/git",
+        "/model claude-sonnet-5-5",
+        "/effort medium"
+      ],
+      "interactive_invocation": "/do G7",
+      "source": {
+        "path": "planning/CLAUDE_PROMPTS.md",
+        "section_heading": "### Scientific gate G7 — Deliverable readiness",
+        "line_hint": 2215
+      },
+      "human_review": "Verify independently authored report, presentation and actual course submission requirements/receipts; human signoff.",
+      "notes": "Separate evidence review; human approval is required. ",
+      "requires_failure_details": false,
+      "repeatable_on_authorized_need": false,
+      "requires_explicit_optional_scope": false
+    },
+    {
+      "id": "Final verification",
+      "category": "audit",
+      "description": "Read-only final completion verification",
+      "execution_mode": "source_prompt",
+      "model": "claude-sonnet-5-5",
+      "effort": "medium",
+      "context_action": "clear",
+      "git_checkpoint": true,
+      "interactive_commands_before_prompt": [
+        "/pre-clear",
+        "/model claude-haiku-5-5",
+        "/effort low",
+        "/git",
+        "/clear",
+        "/model claude-sonnet-5-5",
+        "/effort medium",
+        "/post-clear"
+      ],
+      "interactive_invocation": null,
+      "source": {
+        "path": "planning/CLAUDE_PROMPTS.md",
+        "section_heading": "## 11. Final deliverable verification prompt (after T28; read-only)",
+        "line_hint": 2337
+      },
+      "human_review": "Verify final artifacts, scope, gate evidence, report authorship and actual submission status.",
+      "notes": "Unnumbered prompt; paste from source.",
+      "requires_failure_details": false,
+      "repeatable_on_authorized_need": false,
+      "requires_explicit_optional_scope": false
+    },
+    {
+      "id": "T29",
+      "category": "conditional",
+      "description": "Optional exact theoretical IPW SD diagnostic (conditional)",
+      "execution_mode": "skill_id",
+      "model": "claude-opus-5-5",
+      "effort": "medium",
+      "context_action": "clear",
+      "git_checkpoint": true,
+      "interactive_commands_before_prompt": [
+        "/pre-clear",
+        "/model claude-haiku-5-5",
+        "/effort low",
+        "/git",
+        "/clear",
+        "/model claude-opus-5-5",
+        "/effort medium",
+        "/post-clear"
+      ],
+      "interactive_invocation": "/do T29",
+      "source": {
+        "path": "planning/CLAUDE_PROMPTS.md",
+        "section_heading": "### Claude Code Task T29 — Optional exact theoretical IPW SD diagnostic (conditional)",
+        "line_hint": 1687
+      },
+      "human_review": "Student reviews one analytic moment expansion and signs optional evidence. If enabled, all theory cells and diagnostics validate; otherwise no theory_ipw.csv claim.",
+      "notes": "Only after approved G5 and explicit scope choice.",
+      "requires_failure_details": false,
+      "repeatable_on_authorized_need": false,
+      "requires_explicit_optional_scope": true
+    },
+    {
+      "id": "T30",
+      "category": "conditional",
+      "description": "Optional paired whole-replication RMSE bootstrap (conditional)",
+      "execution_mode": "skill_id",
+      "model": "claude-opus-5-5",
+      "effort": "medium",
+      "context_action": "continue",
+      "git_checkpoint": true,
+      "interactive_commands_before_prompt": [
+        "/model claude-haiku-5-5",
+        "/effort low",
+        "/git",
+        "/model claude-opus-5-5",
+        "/effort medium"
+      ],
+      "interactive_invocation": "/do T30",
+      "source": {
+        "path": "planning/CLAUDE_PROMPTS.md",
+        "section_heading": "### Claude Code Task T30 — Optional paired whole-replication RMSE bootstrap (conditional)",
+        "line_hint": 1743
+      },
+      "human_review": "Student checks sampled-index example and output method label. All enabled cells have valid MCSE and correct shared bootstrap indices; otherwise omit nullable column/artifacts per schema.",
+      "notes": "Only after approved G5 and explicit scope choice.",
+      "requires_failure_details": false,
+      "repeatable_on_authorized_need": false,
+      "requires_explicit_optional_scope": true
+    },
+    {
+      "id": "T31",
+      "category": "conditional",
+      "description": "Optional observed/target-action nuisance mean MSE (conditional)",
+      "execution_mode": "skill_id",
+      "model": "claude-sonnet-5-5",
+      "effort": "medium",
+      "context_action": "continue",
+      "git_checkpoint": true,
+      "interactive_commands_before_prompt": [
+        "/model claude-haiku-5-5",
+        "/effort low",
+        "/git",
+        "/model claude-sonnet-5-5",
+        "/effort medium"
+      ],
+      "interactive_invocation": "/do T31",
+      "source": {
+        "path": "planning/CLAUDE_PROMPTS.md",
+        "section_heading": "### Claude Code Task T31 — Optional observed/target-action nuisance mean MSE (conditional)",
+        "line_hint": 1799
+      },
+      "human_review": "Student reviews comparison target and at least one manually scored row. If enabled, complete unique diagnostic records and no primary-row modifications.",
+      "notes": "Only after approved G5 and explicit scope choice.",
+      "requires_failure_details": false,
+      "repeatable_on_authorized_need": false,
+      "requires_explicit_optional_scope": true
+    },
+    {
+      "id": "T32",
+      "category": "conditional",
+      "description": "Optional paired estimator-error comparisons (conditional)",
+      "execution_mode": "skill_id",
+      "model": "claude-opus-5-5",
+      "effort": "medium",
+      "context_action": "compact_if_needed",
+      "git_checkpoint": true,
+      "interactive_commands_before_prompt": [
+        "/model claude-haiku-5-5",
+        "/effort low",
+        "/git",
+        "/context",
+        "/compact",
+        "/model claude-opus-5-5",
+        "/effort medium"
+      ],
+      "interactive_invocation": "/do T32",
+      "source": {
+        "path": "planning/CLAUDE_PROMPTS.md",
+        "section_heading": "### Claude Code Task T32 — Optional paired estimator-error comparisons (conditional)",
+        "line_hint": 1855
+      },
+      "human_review": "Student signs off explicit left-minus-right convention. Paired comparison calculations and metadata pass, or file is omitted and disabled in manifest.",
+      "notes": "Only after approved G5 and explicit scope choice. Requires explicit method clarification (pair orientations and uncertainty method), or defer.",
+      "requires_failure_details": false,
+      "repeatable_on_authorized_need": false,
+      "requires_explicit_optional_scope": true
+    },
+    {
+      "id": "T33",
+      "category": "conditional",
+      "description": "Optional three paired policy contrasts (conditional)",
+      "execution_mode": "skill_id",
+      "model": "claude-sonnet-5-5",
+      "effort": "medium",
+      "context_action": "continue",
+      "git_checkpoint": true,
+      "interactive_commands_before_prompt": [
+        "/model claude-haiku-5-5",
+        "/effort low",
+        "/git",
+        "/model claude-sonnet-5-5",
+        "/effort medium"
+      ],
+      "interactive_invocation": "/do T33",
+      "source": {
+        "path": "planning/CLAUDE_PROMPTS.md",
+        "section_heading": "### Claude Code Task T33 — Optional three paired policy contrasts (conditional)",
+        "line_hint": 1911
+      },
+      "human_review": "Student checks one full replication of three contrasts. Optional outputs complete and verified or explicitly marked not executed.",
+      "notes": "Only after approved G5 and explicit scope choice.",
+      "requires_failure_details": false,
+      "repeatable_on_authorized_need": false,
+      "requires_explicit_optional_scope": true
+    },
+    {
+      "id": "T34",
+      "category": "conditional",
+      "description": "Optional complete unequal-logging replication extension (conditional)",
+      "execution_mode": "skill_id",
+      "model": "claude-sonnet-5-5",
+      "effort": "medium",
+      "context_action": "clear",
+      "git_checkpoint": true,
+      "interactive_commands_before_prompt": [
+        "/pre-clear",
+        "/model claude-haiku-5-5",
+        "/effort low",
+        "/git",
+        "/clear",
+        "/model claude-sonnet-5-5",
+        "/effort medium",
+        "/post-clear"
+      ],
+      "interactive_invocation": "/do T34",
+      "source": {
+        "path": "planning/CLAUDE_PROMPTS.md",
+        "section_heading": "### Claude Code Task T34 — Optional complete unequal-logging replication extension (conditional)",
+        "line_hint": 1967
+      },
+      "human_review": "Student makes explicit pre-execution feasibility decision and reviews extension failure/precision record. Optional Level3 tagged complete only if every unequal condition passes its G5-extension checks; otherwise label core-only.",
+      "notes": "Only after approved G5 and explicit scope choice.",
+      "requires_failure_details": false,
+      "repeatable_on_authorized_need": false,
+      "requires_explicit_optional_scope": true
+    },
+    {
+      "id": "G5 extension",
+      "category": "gate",
+      "description": "Unequal-logging full-grid verification",
+      "execution_mode": "source_prompt",
+      "model": "claude-opus-5-5",
+      "effort": "medium",
+      "context_action": "continue",
+      "git_checkpoint": true,
+      "interactive_commands_before_prompt": [
+        "/model claude-haiku-5-5",
+        "/effort low",
+        "/git",
+        "/model claude-opus-5-5",
+        "/effort medium"
+      ],
+      "interactive_invocation": null,
+      "source": {
+        "path": "planning/CLAUDE_PROMPTS.md",
+        "section_heading": "### Conditional scientific gate — G5 extension (Level 3 only)",
+        "line_hint": 2237
+      },
+      "human_review": "Approve optional feasibility and complete unequal grid, correct observed propensities and replay; otherwise core-only.",
+      "notes": "Separate evidence review; human approval is required. ",
+      "requires_failure_details": false,
+      "repeatable_on_authorized_need": false,
+      "requires_explicit_optional_scope": true
+    },
+    {
+      "id": "T35",
+      "category": "conditional",
+      "description": "Optional logging-comparison figure from complete extension (conditional)",
+      "execution_mode": "skill_id",
+      "model": "claude-sonnet-5-5",
+      "effort": "medium",
+      "context_action": "compact_if_needed",
+      "git_checkpoint": true,
+      "interactive_commands_before_prompt": [
+        "/model claude-haiku-5-5",
+        "/effort low",
+        "/git",
+        "/context",
+        "/compact",
+        "/model claude-sonnet-5-5",
+        "/effort medium"
+      ],
+      "interactive_invocation": "/do T35",
+      "source": {
+        "path": "planning/CLAUDE_PROMPTS.md",
+        "section_heading": "### Claude Code Task T35 — Optional logging-comparison figure from complete extension (conditional)",
+        "line_hint": 2023
+      },
+      "human_review": "Student independently checks several points and chooses whether to discuss in presentation. Optional figure exists only with completed two-scenario results and labels accurately match.",
+      "notes": "Only after approved G5 and explicit scope choice.",
+      "requires_failure_details": false,
+      "repeatable_on_authorized_need": false,
+      "requires_explicit_optional_scope": true
+    },
+    {
+      "id": "V1",
+      "category": "audit",
+      "description": "End-to-end smoke and provenance",
+      "execution_mode": "skill_id",
+      "model": "claude-sonnet-5-5",
+      "effort": "medium",
+      "context_action": "continue",
+      "git_checkpoint": true,
+      "interactive_commands_before_prompt": [
+        "/model claude-haiku-5-5",
+        "/effort low",
+        "/git",
+        "/model claude-sonnet-5-5",
+        "/effort medium"
+      ],
+      "interactive_invocation": "/do V1",
+      "source": {
+        "path": "planning/CLAUDE_PROMPTS.md",
+        "section_heading": "### Verification V1 — End-to-end smoke and provenance",
+        "line_hint": 2249
+      },
+      "human_review": "Inspect smoke-only status, nine rows, manifests and split lineage.",
+      "notes": "After saved smoke evidence.",
+      "requires_failure_details": false,
+      "repeatable_on_authorized_need": false,
+      "requires_explicit_optional_scope": false
+    },
+    {
+      "id": "V2",
+      "category": "audit",
+      "description": "Clean-environment reproduction",
+      "execution_mode": "skill_id",
+      "model": "claude-sonnet-5-5",
+      "effort": "medium",
+      "context_action": "clear",
+      "git_checkpoint": true,
+      "interactive_commands_before_prompt": [
+        "/pre-clear",
+        "/model claude-haiku-5-5",
+        "/effort low",
+        "/git",
+        "/clear",
+        "/model claude-sonnet-5-5",
+        "/effort medium",
+        "/post-clear"
+      ],
+      "interactive_invocation": "/do V2",
+      "source": {
+        "path": "planning/CLAUDE_PROMPTS.md",
+        "section_heading": "### Verification V2 — Clean-environment reproduction",
+        "line_hint": 2256
+      },
+      "human_review": "Verify fresh environment, exact commands and numerical/hash replay.",
+      "notes": "After reproducible run artifacts exist.",
+      "requires_failure_details": false,
+      "repeatable_on_authorized_need": false,
+      "requires_explicit_optional_scope": false
+    },
+    {
+      "id": "V3",
+      "category": "audit",
+      "description": "Statistical sanity and adversarial audit",
+      "execution_mode": "skill_id",
+      "model": "claude-opus-5-5",
+      "effort": "medium",
+      "context_action": "clear",
+      "git_checkpoint": true,
+      "interactive_commands_before_prompt": [
+        "/pre-clear",
+        "/model claude-haiku-5-5",
+        "/effort low",
+        "/git",
+        "/clear",
+        "/model claude-opus-5-5",
+        "/effort medium",
+        "/post-clear"
+      ],
+      "interactive_invocation": "/do V3",
+      "source": {
+        "path": "planning/CLAUDE_PROMPTS.md",
+        "section_heading": "### Verification V3 — Statistical sanity and adversarial audit",
+        "line_hint": 2263
+      },
+      "human_review": "Independently derive score formulas and check leakage, invalid inputs and statistical flags.",
+      "notes": "After estimator and relevant simulation evidence exists.",
+      "requires_failure_details": false,
+      "repeatable_on_authorized_need": false,
+      "requires_explicit_optional_scope": false
+    },
+    {
+      "id": "V4",
+      "category": "audit",
+      "description": "Primary results generation and table/figure audit",
+      "execution_mode": "skill_id",
+      "model": "claude-sonnet-5-5",
+      "effort": "medium",
+      "context_action": "continue",
+      "git_checkpoint": true,
+      "interactive_commands_before_prompt": [
+        "/model claude-haiku-5-5",
+        "/effort low",
+        "/git",
+        "/model claude-sonnet-5-5",
+        "/effort medium"
+      ],
+      "interactive_invocation": "/do V4",
+      "source": {
+        "path": "planning/CLAUDE_PROMPTS.md",
+        "section_heading": "### Verification V4 — Primary results generation and table/figure audit",
+        "line_hint": 2270
+      },
+      "human_review": "Regenerate tables/figures and independently reconcile points to source summaries.",
+      "notes": "After accepted experiment outputs.",
+      "requires_failure_details": false,
+      "repeatable_on_authorized_need": false,
+      "requires_explicit_optional_scope": false
+    },
+    {
+      "id": "V5",
+      "category": "audit",
+      "description": "Documentation and scope compliance",
+      "execution_mode": "skill_id",
+      "model": "claude-haiku-5-5",
+      "effort": "low",
+      "context_action": "continue",
+      "git_checkpoint": true,
+      "interactive_commands_before_prompt": [
+        "/model claude-haiku-5-5",
+        "/effort low",
+        "/git",
+        "/model claude-haiku-5-5",
+        "/effort low"
+      ],
+      "interactive_invocation": "/do V5",
+      "source": {
+        "path": "planning/CLAUDE_PROMPTS.md",
+        "section_heading": "### Verification V5 — Documentation and scope compliance",
+        "line_hint": 2277
+      },
+      "human_review": "Verify README setup, dependency records, RQ2-only scope and absence of unapproved methods.",
+      "notes": "After documentation exists.",
+      "requires_failure_details": false,
+      "repeatable_on_authorized_need": false,
+      "requires_explicit_optional_scope": false
+    },
+    {
+      "id": "V6",
+      "category": "audit",
+      "description": "Academic integrity and attribution",
+      "execution_mode": "skill_id",
+      "model": "claude-sonnet-5-5",
+      "effort": "medium",
+      "context_action": "continue",
+      "git_checkpoint": true,
+      "interactive_commands_before_prompt": [
+        "/model claude-haiku-5-5",
+        "/effort low",
+        "/git",
+        "/model claude-sonnet-5-5",
+        "/effort medium"
+      ],
+      "interactive_invocation": "/do V6",
+      "source": {
+        "path": "planning/CLAUDE_PROMPTS.md",
+        "section_heading": "### Verification V6 — Academic integrity and attribution",
+        "line_hint": 2284
+      },
+      "human_review": "Verify student authorship and AI-use disclosure; check permissions.",
+      "notes": "Before submission.",
+      "requires_failure_details": false,
+      "repeatable_on_authorized_need": false,
+      "requires_explicit_optional_scope": false
+    },
+    {
+      "id": "V7",
+      "category": "audit",
+      "description": "Final repository readiness",
+      "execution_mode": "skill_id",
+      "model": "claude-sonnet-5-5",
+      "effort": "medium",
+      "context_action": "clear",
+      "git_checkpoint": true,
+      "interactive_commands_before_prompt": [
+        "/pre-clear",
+        "/model claude-haiku-5-5",
+        "/effort low",
+        "/git",
+        "/clear",
+        "/model claude-sonnet-5-5",
+        "/effort medium",
+        "/post-clear"
+      ],
+      "interactive_invocation": "/do V7",
+      "source": {
+        "path": "planning/CLAUDE_PROMPTS.md",
+        "section_heading": "### Verification V7 — Final repository readiness (pre-human submission)",
+        "line_hint": 2291
+      },
+      "human_review": "Review requirement-to-evidence coverage and remaining blockers; no automatic submission.",
+      "notes": "After required deliverables exist.",
+      "requires_failure_details": false,
+      "repeatable_on_authorized_need": false,
+      "requires_explicit_optional_scope": false
+    },
+    {
+      "id": "Recovery A",
+      "category": "recovery",
+      "description": "Failed implementation or test",
+      "execution_mode": "source_prompt",
+      "model": "claude-sonnet-5-5",
+      "effort": "medium",
+      "context_action": "continue",
+      "git_checkpoint": true,
+      "interactive_commands_before_prompt": [
+        "/model claude-haiku-5-5",
+        "/effort low",
+        "/git",
+        "/model claude-sonnet-5-5",
+        "/effort medium"
+      ],
+      "interactive_invocation": null,
+      "source": {
+        "path": "planning/CLAUDE_PROMPTS.md",
+        "section_heading": "### Recovery A — Failed implementation or test",
+        "line_hint": 2300
+      },
+      "human_review": "Reproduce failure, inspect focused diff and regression test; resume same task only.",
+      "notes": "As needed; paste source block with actual failure.",
+      "requires_failure_details": true,
+      "repeatable_on_authorized_need": true,
+      "requires_explicit_optional_scope": false
+    },
+    {
+      "id": "Recovery B",
+      "category": "recovery",
+      "description": "Statistical discrepancy",
+      "execution_mode": "source_prompt",
+      "model": "claude-opus-5-5",
+      "effort": "medium",
+      "context_action": "continue",
+      "git_checkpoint": true,
+      "interactive_commands_before_prompt": [
+        "/model claude-haiku-5-5",
+        "/effort low",
+        "/git",
+        "/model claude-opus-5-5",
+        "/effort medium"
+      ],
+      "interactive_invocation": null,
+      "source": {
+        "path": "planning/CLAUDE_PROMPTS.md",
+        "section_heading": "### Recovery B — Statistical discrepancy",
+        "line_hint": 2307
+      },
+      "human_review": "Review independent arithmetic, lineage and affected reruns; do not tune to desired result.",
+      "notes": "As needed; paste source block with actual failure.",
+      "requires_failure_details": true,
+      "repeatable_on_authorized_need": true,
+      "requires_explicit_optional_scope": false
+    },
+    {
+      "id": "Recovery C",
+      "category": "recovery",
+      "description": "Specification conflict",
+      "execution_mode": "source_prompt",
+      "model": "claude-opus-5-5",
+      "effort": "medium",
+      "context_action": "continue",
+      "git_checkpoint": true,
+      "interactive_commands_before_prompt": [
+        "/model claude-haiku-5-5",
+        "/effort low",
+        "/git",
+        "/model claude-opus-5-5",
+        "/effort medium"
+      ],
+      "interactive_invocation": null,
+      "source": {
+        "path": "planning/CLAUDE_PROMPTS.md",
+        "section_heading": "### Recovery C — Specification conflict or scope drift",
+        "line_hint": 2314
+      },
+      "human_review": "Confirm exact conflict and human-approved resolution; do not silently change design.",
+      "notes": "As needed; paste source block with actual failure.",
+      "requires_failure_details": true,
+      "repeatable_on_authorized_need": true,
+      "requires_explicit_optional_scope": false
+    }
+  ]
+}
