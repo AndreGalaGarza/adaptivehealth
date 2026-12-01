@@ -364,3 +364,128 @@ def test_screen_detects_a_wrong_randomizer(defect):
     )
     for name, group in _groups(context)[1:]:
         assert abs(_z_score(wrong[group], result.e1[group])) > Z_BOUND, name
+
+
+# --- T08: fixed target policies (TEST-008, TEST-001 policy registry) ---------------
+
+from adaptivehealth import policies  # noqa: E402
+from adaptivehealth.policies import policy_actions, policy_probabilities  # noqa: E402
+from adaptivehealth.simulation import SchemaError as _SchemaError  # noqa: E402
+import inspect  # noqa: E402
+
+POLICY_CASES = ("never", "always", "available")
+
+
+def _policy_contexts():
+    """Mixed, edge-valued contexts covering every (C2, C3) cell."""
+    rows = [
+        (c1, c2, c3)
+        for c1 in (0.0, 0.5, 29.999, 30.0, 60.0)
+        for c2 in (0, 1)
+        for c3 in (0, 1)
+    ]
+    return np.array(rows, dtype=np.float64)
+
+
+def test_policy_registry_is_exact():
+    assert policies.POLICY_IDS == ("never", "always", "available")
+    assert policies.POLICY_VERSION == "policy_v1"
+
+
+@pytest.mark.parametrize(
+    "policy, expected",
+    [
+        ("never", lambda c: np.zeros(len(c), np.int8)),
+        ("always", lambda c: np.ones(len(c), np.int8)),
+        ("available", lambda c: (c[:, 1] == 1).astype(np.int8)),
+    ],
+)
+def test_actions_match_specification(policy, expected):
+    context = _policy_contexts()
+    actions = policy_actions(policy, context)
+    assert actions.dtype == np.int8 and actions.shape == (len(context),)
+    assert np.array_equal(actions, expected(context))
+
+
+def test_available_depends_only_on_c2():
+    context = _policy_contexts()
+    changed = context.copy()
+    changed[:, 0] = 60.0 - changed[:, 0]
+    changed[:, 2] = 1.0 - changed[:, 2]
+    base = policy_actions("available", context)
+    assert np.array_equal(base, policy_actions("available", changed))
+    assert np.array_equal(base, context[:, 1].astype(np.int8))
+
+
+@pytest.mark.parametrize("policy", ["never", "always"])
+def test_fixed_policies_ignore_every_covariate(policy):
+    context = _policy_contexts()
+    flipped = context.copy()
+    flipped[:, 1:] = 1.0 - flipped[:, 1:]
+    assert np.array_equal(policy_actions(policy, context), policy_actions(policy, flipped))
+
+
+@pytest.mark.parametrize("policy", POLICY_CASES)
+def test_probabilities_are_one_hot_in_a0_a1_order(policy):
+    context = _policy_contexts()
+    probabilities = policy_probabilities(policy, context)
+    actions = policy_actions(policy, context)
+    assert probabilities.shape == (len(context), 2)
+    assert probabilities.dtype == np.float64
+    assert np.array_equal(probabilities.sum(axis=1), np.ones(len(context)))
+    assert set(np.unique(probabilities)) <= {0.0, 1.0}
+    rows = np.arange(len(context))
+    assert np.array_equal(probabilities[rows, actions], np.ones(len(context)))
+    assert np.array_equal(probabilities[:, 1], actions.astype(np.float64))
+
+
+@pytest.mark.parametrize("policy", POLICY_CASES)
+def test_row_order_is_preserved_under_permutation(policy):
+    context = _policy_contexts()
+    order = np.random.default_rng(830).permutation(len(context))
+    assert np.array_equal(
+        policy_actions(policy, context[order]), policy_actions(policy, context)[order]
+    )
+
+
+@pytest.mark.parametrize("policy", POLICY_CASES)
+def test_policy_outputs_are_immutable(policy):
+    actions = policy_actions(policy, _policy_contexts())
+    probabilities = policy_probabilities(policy, _policy_contexts())
+    with pytest.raises(ValueError):
+        actions[0] = 1
+    with pytest.raises(ValueError):
+        probabilities[0, 0] = 0.0
+
+
+@pytest.mark.parametrize(
+    "policy_id",
+    ["learned", "stochastic", "ols", "dm", "direct_method", "Never", "", None, 0, ["never"]],
+)
+def test_unknown_policy_ids_are_rejected(policy_id):
+    with pytest.raises(_SchemaError, match="policy_id"):
+        policy_actions(policy_id, _policy_contexts())
+    with pytest.raises(_SchemaError, match="policy_id"):
+        policy_probabilities(policy_id, _policy_contexts())
+
+
+@pytest.mark.parametrize(
+    "context",
+    [
+        pytest.param(_policy_contexts().tolist(), id="list"),
+        pytest.param(_policy_contexts()[:, :2], id="two-columns"),
+        pytest.param(_policy_contexts()[:0], id="empty"),
+        pytest.param(_with((0, 1), 0.5), id="c2-fraction"),
+        pytest.param(_with((0, 0), np.nan), id="c1-nan"),
+    ],
+)
+def test_invalid_policy_contexts_are_rejected(context):
+    with pytest.raises(_SchemaError):
+        policy_actions("available", context)
+    with pytest.raises(_SchemaError):
+        policy_probabilities("never", context)
+
+
+def test_policy_interface_takes_no_reward_or_fit_input():
+    for function in (policy_actions, policy_probabilities):
+        assert list(inspect.signature(function).parameters) == ["policy_id", "context"]
