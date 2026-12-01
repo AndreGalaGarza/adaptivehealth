@@ -23,6 +23,7 @@ from adaptivehealth.config import (
     RNG_MAPPING_VERSION,
     SCENARIO_CODES,
     STAGE_CODES,
+    POLICY_IDS,
     ConfigError,
     ExperimentConfig,
     StreamDescriptor,
@@ -208,6 +209,137 @@ def reward_moments(context: np.ndarray, actions: np.ndarray) -> RewardMoments:
         alpha=REWARD_KAPPA * q,
         beta=REWARD_KAPPA * (1.0 - q),
     )
+
+
+# --- exact analytical population truth (SPEC §§9, 16.4) -------------------------------
+
+TRUTH_POLICY_VERSION = "policy_v1"
+TRUTH_METHOD = "analytic_exact"
+TRUTH_COLUMNS: tuple[str, ...] = (
+    "design_version",
+    "policy",
+    "policy_version",
+    "true_value",
+    "truth_method",
+    "reference_mcse",
+)
+_TRUTH_TOLERANCE = 64 * np.finfo(np.float64).eps
+
+
+def analytic_policy_value(policy_id: str) -> float:
+    """Exact population value ``V = E_C[mu(C, pi(C))]`` in minutes (SPEC §9).
+
+    Closed form from the frozen context law (``E[C1]=30``, ``E[C2]=E[C3]=0.5``,
+    independent, ``C2^2=C2``). Uses no data, sample, seed or fitted model; the
+    target actions are ``never=0``, ``always=1`` and ``available=C2`` (SPEC §7).
+    """
+    if type(policy_id) is not str or policy_id not in POLICY_IDS:
+        raise SchemaError(
+            f"policy_id: must be one of {list(POLICY_IDS)}, got {policy_id!r}"
+        )
+    e_c1 = (C1_LOW + C1_HIGH) / 2.0
+    p2, p3 = C2_PROBABILITY, C3_PROBABILITY
+    baseline = MU_INTERCEPT + MU_C1 * e_c1 + MU_C2 * p2 + MU_C3 * p3
+    if policy_id == "never":
+        effect = 0.0
+    elif policy_id == "always":
+        effect = MU_A + MU_A_C2 * p2 + MU_A_C3 * p3
+    else:  # available: E[C2 * tau(C)] = p2*(A + A_C2) + A_C3*p2*p3
+        effect = p2 * (MU_A + MU_A_C2) + MU_A_C3 * p2 * p3
+    return float(baseline + effect)
+
+
+@dataclass(frozen=True)
+class TruthRecord:
+    """One row of ``truths.csv`` (SPEC §16.4).
+
+    ``reference_mcse=0`` is the mathematical reference uncertainty of an exact value,
+    not an estimator standard error.
+    """
+
+    design_version: str
+    policy: str
+    policy_version: str
+    true_value: float
+    truth_method: str
+    reference_mcse: float
+
+
+def truth_table() -> tuple[TruthRecord, ...]:
+    """The three ``design_v1`` truth rows, in registry order ``never, always, available``.
+
+    Shared by every scenario, sample size and replication.
+    """
+    return tuple(
+        TruthRecord(
+            design_version=DESIGN_VERSION,
+            policy=policy,
+            policy_version=TRUTH_POLICY_VERSION,
+            true_value=analytic_policy_value(policy),
+            truth_method=TRUTH_METHOD,
+            reference_mcse=0.0,
+        )
+        for policy in POLICY_IDS
+    )
+
+
+def validate_truth_table(records: Any) -> dict[str, float]:
+    """Check a truth table against the exact analytical values; return ``policy -> V``.
+
+    Rejects wrong row type or count, duplicate, missing or unknown policies, wrong
+    design/policy version, method or reference MCSE, and any value that differs from
+    :func:`analytic_policy_value` (for example swapped or sample-based truths). Row
+    order is irrelevant.
+    """
+    if not isinstance(records, (tuple, list)) or not all(
+        type(r) is TruthRecord for r in records
+    ):
+        raise SchemaError("truth table: must be a sequence of TruthRecord")
+    policies = [r.policy for r in records]
+    if len(records) != len(POLICY_IDS) or set(policies) != set(POLICY_IDS):
+        raise SchemaError(
+            f"truth table: needs exactly one row per policy {list(POLICY_IDS)}, "
+            f"got {policies}"
+        )
+    values: dict[str, float] = {}
+    for record in records:
+        if (
+            record.design_version != DESIGN_VERSION
+            or record.policy_version != TRUTH_POLICY_VERSION
+            or record.truth_method != TRUTH_METHOD
+            or type(record.reference_mcse) is not float
+            or record.reference_mcse != 0.0
+        ):
+            raise SchemaError(f"truth table: invalid metadata in {record}")
+        expected = analytic_policy_value(record.policy)
+        value = record.true_value
+        if (
+            type(value) is not float
+            or not np.isfinite(value)
+            or abs(value - expected) > _TRUTH_TOLERANCE * max(1.0, abs(expected))
+        ):
+            raise SchemaError(
+                f"truth table: {record.policy!r} has true_value {value!r}, "
+                f"exact value is {expected!r}"
+            )
+        values[record.policy] = value
+    return values
+
+
+def join_truth(policy_ids: Any, records: Any) -> np.ndarray:
+    """Look up the exact truth for each policy ID, read-only float64, in input order.
+
+    One-to-one by ``(design_version, policy)``; the table is validated first, so a
+    conflicting or misassigned truth fails instead of joining.
+    """
+    values = validate_truth_table(records)
+    if not isinstance(policy_ids, (tuple, list, np.ndarray)) or len(policy_ids) == 0:
+        raise SchemaError("policy_ids: must be a nonempty sequence of policy IDs")
+    unknown = sorted({str(p) for p in policy_ids if not isinstance(p, str) or p not in values})
+    if unknown:
+        raise SchemaError(f"policy_ids: unknown policies {unknown}")
+    joined = np.array([values[p] for p in policy_ids], dtype=np.float64)
+    return _frozen_copy(joined, np.float64)
 
 
 # --- known logging policy (SPEC §6) ---------------------------------------------------

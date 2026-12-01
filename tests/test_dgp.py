@@ -1,5 +1,6 @@
 """DGP tests: TEST-002 (mean), TEST-003 (context screen), TEST-004 (moments) from T05;
-TEST-005 (scaled-beta reward draws and N=100000 reward screen) from T07.
+TEST-005 (scaled-beta reward draws and N=100000 reward screen) from T07;
+TEST-009 (exact truth) and the truth-join subset of TEST-030 from T09.
 """
 
 import dataclasses
@@ -510,3 +511,181 @@ def test_reward_screen_detects_defects(defect):
     screens = _reward_screens(wrong, context, actions)
     overall = [value for name, _, _, value, _ in screens if name == "overall"]
     assert max(abs(v) for v in overall) > 6.0
+
+
+# --- T09: TEST-009 exact population truth and TEST-030 truth-join subset -------------
+
+from adaptivehealth.policies import POLICY_VERSION, policy_actions  # noqa: E402
+from adaptivehealth.simulation import (  # noqa: E402
+    TruthRecord,
+    analytic_policy_value,
+    join_truth,
+    simulate_batch,
+    truth_table,
+    validate_truth_table,
+)
+
+EXACT_TRUTH = {"never": 16.0, "always": 19.0, "available": 19.5}
+EXACT_CONTRASTS = {("always", "never"): 3.0, ("available", "never"): 3.5,
+                   ("available", "always"): 0.5}
+HAND_TARGET = {"never": lambda c2: 0, "always": lambda c2: 1, "available": lambda c2: c2}
+
+
+def _hand_mu(c1, c2, c3, a):
+    """SPEC §5 mean, typed in independently of the production constants."""
+    return 10 + 0.1 * c1 + 4 * c2 + 2 * c3 + a * (-2 + 8 * c2 + 2 * c3)
+
+
+def _four_cell_value(policy):
+    """Average of the 4 equally likely (C2,C3) cells; mu is affine in C1, so its
+    Uniform(0,60) mean is the endpoint average (SPEC §9 independent check)."""
+    cells = []
+    for c2 in (0, 1):
+        for c3 in (0, 1):
+            a = HAND_TARGET[policy](c2)
+            cells.append((_hand_mu(0, c2, c3, a) + _hand_mu(60, c2, c3, a)) / 2)
+    return sum(cells) / 4
+
+
+@pytest.mark.parametrize("policy", list(EXACT_TRUTH))
+def test_truth_matches_spec_and_independent_four_cell_integration(policy):
+    value = analytic_policy_value(policy)
+    assert type(value) is float
+    _close(value, EXACT_TRUTH[policy])
+    _close(value, _four_cell_value(policy))
+
+
+@pytest.mark.parametrize("policy", list(EXACT_TRUTH))
+def test_truth_matches_production_mu_and_policy_on_cell_grid(policy):
+    """Second route: production mu + policy_actions on the 4 cells x C1 endpoints."""
+    grid = np.array(
+        [(c1, c2, c3) for c1 in (0.0, 60.0) for c2 in (0, 1) for c3 in (0, 1)],
+        dtype=np.float64,
+    )
+    _close(mu(grid, policy_actions(policy, grid)).mean(), analytic_policy_value(policy))
+
+
+@pytest.mark.parametrize("pair, contrast", EXACT_CONTRASTS.items())
+def test_ordered_contrasts(pair, contrast):
+    high, low = pair
+    _close(analytic_policy_value(high) - analytic_policy_value(low), contrast)
+
+
+def test_truth_table_rows(record_property):
+    table = truth_table()
+    record_property(
+        "screen",
+        "TEST-009 truths: "
+        + ", ".join(f"{r.policy}={r.true_value!r}" for r in table)
+        + "; four-cell check: "
+        + ", ".join(f"{p}={_four_cell_value(p)!r}" for p in EXACT_TRUTH),
+    )
+    assert [r.policy for r in table] == ["never", "always", "available"]
+    for record in table:
+        assert record == TruthRecord(
+            design_version="design_v1",
+            policy=record.policy,
+            policy_version=POLICY_VERSION,
+            true_value=record.true_value,
+            truth_method="analytic_exact",
+            reference_mcse=0.0,
+        )
+        _close(record.true_value, EXACT_TRUTH[record.policy])
+    assert validate_truth_table(table) == {r.policy: r.true_value for r in table}
+    with pytest.raises(dataclasses.FrozenInstanceError):
+        table[0].true_value = 0.0
+
+
+def test_truth_uses_no_data_and_is_invariant(level3_config_dgp):
+    assert list(inspect.signature(analytic_policy_value).parameters) == ["policy_id"]
+    assert list(inspect.signature(truth_table).parameters) == []
+    before = truth_table()
+    for scenario in ("balanced", "unequal"):
+        for n in (500, 1000, 2000):
+            for b in (1, 1000):
+                simulate_batch(level3_config_dgp, scenario, n, b, "eval",
+                               experiment_id="truth-invariance")
+                assert truth_table() == before
+
+
+def test_sample_oracle_average_is_not_the_truth(level3_config_dgp):
+    """A per-sample average of mu differs from the population truth; it must not be
+    substituted, and the validator rejects it."""
+    batch = simulate_batch(level3_config_dgp, "balanced", 500, 1, "eval",
+                           experiment_id="oracle")
+    sampled = float(mu(batch.context, policy_actions("available", batch.context)).mean())
+    assert abs(sampled - 19.5) > 1e-6
+    table = list(truth_table())
+    table[2] = dataclasses.replace(table[2], true_value=sampled)
+    with pytest.raises(SchemaError, match="available"):
+        validate_truth_table(table)
+
+
+@pytest.fixture(scope="module")
+def level3_config_dgp(tmp_path_factory):
+    import json
+
+    raw = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
+    raw["level3_enabled"] = True
+    path = tmp_path_factory.mktemp("config") / "level3.json"
+    path.write_text(json.dumps(raw), encoding="utf-8")
+    return load_config(path, mode="final")
+
+
+def _table_with(index, **change):
+    table = list(truth_table())
+    table[index] = dataclasses.replace(table[index], **change)
+    return table
+
+
+@pytest.mark.parametrize(
+    "table",
+    [
+        pytest.param(lambda: _table_with(0, true_value=19.0), id="swapped-never"),
+        pytest.param(lambda: _table_with(1, true_value=16.0), id="swapped-always"),
+        pytest.param(lambda: _table_with(2, true_value=19.0), id="conflict-available"),
+        pytest.param(lambda: _table_with(0, true_value=16.0 + 1e-9), id="near-miss"),
+        pytest.param(lambda: _table_with(0, true_value=16), id="int-value"),
+        pytest.param(lambda: _table_with(0, true_value=float("nan")), id="nan"),
+        pytest.param(lambda: _table_with(1, policy="never"), id="duplicate-policy"),
+        pytest.param(lambda: _table_with(1, policy="learned"), id="unknown-policy"),
+        pytest.param(lambda: list(truth_table())[:2], id="missing-row"),
+        pytest.param(lambda: list(truth_table()) + [truth_table()[0]], id="extra-row"),
+        pytest.param(lambda: _table_with(0, design_version="design_v2"), id="design"),
+        pytest.param(lambda: _table_with(0, policy_version="policy_v2"), id="version"),
+        pytest.param(lambda: _table_with(0, truth_method="monte_carlo"), id="method"),
+        pytest.param(lambda: _table_with(0, reference_mcse=0.01), id="mcse"),
+        pytest.param(lambda: [dataclasses.asdict(r) for r in truth_table()], id="dicts"),
+        pytest.param(lambda: None, id="none"),
+    ],
+)
+def test_invalid_truth_tables_are_rejected(table):
+    with pytest.raises(SchemaError):
+        validate_truth_table(table())
+    with pytest.raises(SchemaError):
+        join_truth(["never"], table())
+
+
+def test_join_is_one_to_one_under_scrambled_rows_and_ids():
+    table = list(truth_table())
+    scrambled = [table[2], table[0], table[1]]
+    ids = ["available", "never", "always", "never", "available", "always"] * 3
+    joined = join_truth(ids, scrambled)
+    assert joined.dtype == np.float64 and not joined.flags.writeable
+    assert joined.tolist() == [EXACT_TRUTH[p] for p in ids]
+    permuted = np.random.default_rng(9).permutation(ids)
+    assert join_truth(permuted, table).tolist() == [EXACT_TRUTH[p] for p in permuted]
+
+
+@pytest.mark.parametrize(
+    "ids", [["never", "learned"], ["Never"], [0], [], None, "never"]
+)
+def test_join_rejects_unknown_or_malformed_ids(ids):
+    with pytest.raises(SchemaError):
+        join_truth(ids, truth_table())
+
+
+@pytest.mark.parametrize("policy", ["learned", "stochastic", "Never", "", None, 1])
+def test_truth_rejects_unknown_policy(policy):
+    with pytest.raises(SchemaError, match="policy_id"):
+        analytic_policy_value(policy)
