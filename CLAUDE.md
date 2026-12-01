@@ -30,3 +30,16 @@ Use the global `/do` skill for one exact executable prompt (or its complete text
 - Start with the read-only initial repository audit. T01–T28 form the core; gate order is G1 → G3 → G2 → G4 → G5 → G6 → G7. Record actual student approval at each barrier. Review analytical formulas, independence and provenance, not merely test totals.
 - T29–T35 are deferrable and require approved G5 plus explicit scope selection. T32 requires a human-approved pair registry/orientations and uncertainty method or must be deferred. T34 requires approved core G5, explicit Level 3 scope selection and student feasibility authorization. The G5 extension gate follows T34; T35 requires the approved extension gate and completed prerequisite work; revisit affected G6/G7 and T28 if optional results change deliverables.
 - Protect raw/generated large data from Git; preserve reproducibility, AI-use provenance and defect/rerun history. T26–T28 are human-owned: technical evidence, outlines and checks are permitted, not submission-ready report prose, invented results or student sign-offs. Student owns scientific interpretations, final report, slide claims and submission evidence; follow feedback and assignment instructions for permitted assistance.
+
+## Additional implementation safeguards
+
+- Preserve SPEC formulas exactly: C1~Uniform(0,60), C2/C3 independent Bernoulli(0.5); mu=10+0.1*C1+4*C2+2*C3+A*(-2+8*C2+2*C3); R=60*Beta(20*mu/60,20*(1-mu/60)). Draw actions from the prescribed known logger. e_logged means P(observed A|C), including A=0.
+- Fit only the approved unpenalized 7-column and 5-column OLS nuisance models. Rebuild counterfactual action interactions and never substitute sample-specific truth for analytic population truth.
+- IPW = mean(I(A=target)*R/e_logged). DR = mean(mhat_target+I(A=target)*(R-mhat_observed)/e_logged). Never use true mu inside fitted DR.
+- Follow SPEC section 18.2 SeedSequence/PCG64 stream keys exactly. Never use Python hash(), global RNG or clock-derived seeds.
+- Use immutable configs, typed validation and small reviewable changes. Reject invalid propensities, shapes, nonfinite values, rank deficiency, duplicated rows, seed collisions and dataset leakage.
+- Run relevant SPEC TEST IDs, including negative fixtures. Report actual commands and numerical evidence. Never silently drop, redraw, reseed or normalize observations.
+- Handle uncertain stochastic screens under SPEC section 18.4. Never tune thresholds or seeds to obtain attractive results or assume DR must outperform IPW.
+- Before editing, inspect git status and preserve existing user changes. Never perform destructive Git operations or unrelated refactoring.
+- End each authorized task with changed files, actual test commands/results, scientific and provenance checks, acceptance status, unresolved issues and the next eligible task. STOP and await review.
+- An explicit do-all acceptance authorizes publication only of the reviewed changes shown by that runner. It does not authorize subsequent tasks or scientific gates.
