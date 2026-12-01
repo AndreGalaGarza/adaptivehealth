@@ -20,7 +20,7 @@ coefficients raise :class:`NumericalFitError`. ``kappa_2(X) >= eps64**-0.5`` is 
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any
 
 import numpy as np
@@ -35,7 +35,9 @@ from adaptivehealth.simulation import (
     _frozen_copy,
     _require_context_and_actions,
     require_training_batch,
+    require_evaluation_batch,
 )
+from adaptivehealth.policies import POLICY_IDS, policy_actions
 
 MODEL_VERSION = "ols_v1"
 SOLVER = "numpy.linalg.lstsq"
@@ -303,4 +305,56 @@ def fit_ols(train: Any, model_type: Any) -> FittedOLS:
         fit_split_role=train.split_role,
         fit_replication_key=replication_key(train),
         fit_seed_lineage=train.seed_lineage,
+    )
+
+
+@dataclass(frozen=True, eq=False)
+class CounterfactualPredictions:
+    """Raw predictions for both actions, observed actions and fixed policies."""
+
+    m_hat_by_action: np.ndarray
+    observed: np.ndarray
+    by_policy: dict[str, np.ndarray]
+    out_of_range_count: int
+    fit_split_id: str
+    evaluation_split_id: str
+
+
+def predict_counterfactual(model: FittedOLS, evaluation: Any) -> CounterfactualPredictions:
+    """Predict on a matched held-out split, without reading evaluation rewards."""
+    require_evaluation_batch(evaluation)
+    if type(model) is not FittedOLS:
+        raise ProvenanceError("prediction requires a fitted OLS model")
+    expected_train_id = evaluation.split_id.removesuffix(":eval") + ":train"
+    expected_streams = tuple(
+        replace(d, role="train", split_id=expected_train_id,
+                spawn_key=(*d.spawn_key[:4], 0, d.spawn_key[5]))
+        for d in evaluation.seed_lineage
+    )
+    if (model.fit_split_role != "train" or model.fit_split_id != expected_train_id
+        or model.fit_split_id == evaluation.split_id
+        or model.fit_replication_key != replication_key(evaluation)
+        or model.experiment_id != evaluation.experiment_id
+        or model.design_version != evaluation.design_version
+        or model.logging_scenario != evaluation.logging_scenario
+        or model.replication_id != evaluation.replication_id
+        or model.n_fit_rows != evaluation.n_train
+        or model.fit_seed_lineage != expected_streams):
+        raise ProvenanceError("model and evaluation lineage do not match")
+    n = evaluation.n
+    predictions = np.column_stack([
+        build_design(evaluation.context, np.full(n, a, dtype=np.int8), model.model_type)
+        @ model.coefficients for a in (0, 1)
+    ])
+    if not np.isfinite(predictions).all():
+        raise NumericalFitError("nonfinite counterfactual predictions")
+    rows = np.arange(n)
+    return CounterfactualPredictions(
+        m_hat_by_action=_frozen_copy(predictions, np.float64),
+        observed=_frozen_copy(predictions[rows, evaluation.A], np.float64),
+        by_policy={p: _frozen_copy(predictions[rows, policy_actions(p, evaluation.context)],
+                                   np.float64) for p in POLICY_IDS},
+        out_of_range_count=int(np.count_nonzero((predictions < 0) | (predictions > 60))),
+        fit_split_id=model.fit_split_id,
+        evaluation_split_id=evaluation.split_id,
     )

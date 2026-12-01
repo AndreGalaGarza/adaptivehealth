@@ -405,3 +405,41 @@ def test_no_inverse_or_penalized_solver_in_source():
     for token in ("linalg.inv(", "pinv(", "linalg.solve(", "ridge", ".std(", ".t @"):
         assert token not in text.lower(), token
     assert text.count("np.linalg.lstsq(") == 1 and "rcond=None" in text
+
+
+@pytest.mark.parametrize("model_type,beta,expected", [
+    ("full", BETA_FULL, [[10, 8], [15.25, 21.25], [18, 18], [19.025, 27.025], [16.7, 24.7]]),
+    ("reduced", BETA_REDUCED, [[12, 15], [17.25, 20.25], [20, 23], [21.025, 24.025], [18.7, 21.7]]),
+])
+def test_t11_counterfactual_hand_values_and_policy_indexing(config, model_type, beta, expected):
+    from adaptivehealth.estimators import predict_counterfactual
+    from adaptivehealth.policies import policy_actions
+    train, _ = _noiseless(config, model_type, beta)
+    model = dataclasses.replace(fit_ols(train, model_type), coefficients=beta)
+    columns = _columns()
+    columns["context"][:5] = HAND_CONTEXT
+    columns["A"][:5] = HAND_ACTIONS
+    evaluation = _train(config, columns, role="eval")
+    result = predict_counterfactual(model, evaluation)
+    expected = np.array(expected)
+    np.testing.assert_allclose(result.m_hat_by_action[:5], expected, rtol=0, atol=1e-12)
+    np.testing.assert_allclose(result.observed[:5], [expected[i, a] for i, a in enumerate(HAND_ACTIONS)])
+    for policy, actions in (("never", [0, 0, 0, 0, 0]), ("always", [1, 1, 1, 1, 1]),
+                            ("available", [0, 1, 0, 1, 1])):
+        np.testing.assert_allclose(result.by_policy[policy][:5], [expected[i, a] for i, a in enumerate(actions)])
+    available = policy_actions("available", evaluation.context)
+    design = build_design(evaluation.context, available, "full")
+    np.testing.assert_array_equal(design[:, 6], evaluation.context[:, 1] * evaluation.context[:, 2])
+    assert result.m_hat_by_action.shape == (N, 2)
+
+
+@pytest.mark.parametrize("model_type", MODEL_TYPES)
+def test_t11_no_clipping(config, model_type):
+    from adaptivehealth.estimators import predict_counterfactual
+    model = fit_ols(_train(config, _columns()), model_type)
+    beta = np.zeros(model.p)
+    beta[0], beta[4] = -10, 90
+    model = dataclasses.replace(model, coefficients=beta)
+    result = predict_counterfactual(model, _train(config, _columns(), role="eval"))
+    np.testing.assert_array_equal(result.m_hat_by_action, np.tile([-10., 80.], (N, 1)))
+    assert result.out_of_range_count == 2 * N

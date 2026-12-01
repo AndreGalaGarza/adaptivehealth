@@ -717,3 +717,32 @@ def test_simulate_batch_surface():
     assert hasattr(simulation, "simulate_batch")
     for name in ("clip", "redraw", "resample", "normal"):
         assert not any(name in attr.lower() for attr in dir(simulation)), name
+
+
+@pytest.mark.parametrize("model_type", ["full", "reduced"])
+def test_t11_reward_perturbation_and_lineage(config, model_type):
+    from adaptivehealth.estimators import fit_ols, predict_counterfactual
+    train = _simulate(config, "train", b=1)
+    evaluation = _simulate(config, "eval", b=1)
+    changed = dataclasses.replace(evaluation, R=60.0 - evaluation.R)
+    first, second = fit_ols(train, model_type), fit_ols(train, model_type)
+    a = predict_counterfactual(first, evaluation)
+    b = predict_counterfactual(second, changed)
+    np.testing.assert_array_equal(first.coefficients, second.coefficients)
+    np.testing.assert_array_equal(a.m_hat_by_action, b.m_hat_by_action)
+    np.testing.assert_array_equal(a.observed, b.observed)
+    for policy in a.by_policy:
+        np.testing.assert_array_equal(a.by_policy[policy], b.by_policy[policy])
+    assert train.split_id != evaluation.split_id
+    assert not ({d.spawn_key for d in train.seed_lineage} & {d.spawn_key for d in evaluation.seed_lineage})
+    with pytest.raises(ProvenanceError):
+        fit_ols(evaluation, model_type)
+    with pytest.raises(ProvenanceError):
+        predict_counterfactual(first, train)
+    with pytest.raises(ProvenanceError):
+        predict_counterfactual(first, _simulate(config, "eval", b=2))
+    with pytest.raises(ProvenanceError):
+        predict_counterfactual(dataclasses.replace(first, fit_seed_lineage=()), evaluation)
+    altered_seed = tuple(dataclasses.replace(d, base_seed=d.base_seed + 1) for d in evaluation.seed_lineage)
+    with pytest.raises(ProvenanceError):
+        predict_counterfactual(first, dataclasses.replace(evaluation, seed_lineage=altered_seed))
