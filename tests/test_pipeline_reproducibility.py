@@ -1,8 +1,8 @@
-"""T02 configuration tests.
+"""T02 configuration tests and T03 random-stream tests.
 
 Covers the configuration-level subset of TEST-001, TEST-015, TEST-023, TEST-045 and
 TEST-046. Emitted-row, estimator-API and CLI portions of those IDs need later modules
-and are DEFERRED; stream tests (TEST-025/026) belong to T03.
+and are DEFERRED. TEST-025/026 (streams_v1 key map and replay) are at the end.
 """
 
 import copy
@@ -10,8 +10,11 @@ import dataclasses
 import hashlib
 import inspect
 import json
+import random
+import re
 from pathlib import Path
 
+import numpy as np
 import pytest
 
 from adaptivehealth import config as config_module
@@ -20,7 +23,13 @@ from adaptivehealth.config import (
     POLICY_IDS,
     ConfigError,
     ExperimentConfig,
+    StreamDescriptor,
+    iter_stream_descriptors,
     load_config,
+    make_stream,
+    split_id,
+    split_stream_descriptors,
+    stream_descriptor,
     validate_config,
 )
 
@@ -472,3 +481,270 @@ def test_no_override_surface_for_frozen_constants():
     for name in ("fit_policy", "estimate_propensity", "oracle_dr", "direct_method"):
         assert not hasattr(config_module, name)
     assert isinstance(load_config(CONFIG_PATH, mode="final"), ExperimentConfig)
+
+
+# --- T03: TEST-025 stream-key map and TEST-026 replay (SPEC §18.2) ------------------
+
+SEED = 8302026
+SCENARIOS = ("balanced", "unequal")
+SIZES = (500, 1000, 2000)
+ROLES = ("train", "eval")
+STAGES = ("context", "action", "reward")
+
+
+def _expected_key(scenario, n, b, role, stage):
+    """Hand-coded from SPEC §18.2, independent of the implementation."""
+    return (
+        100,
+        {"balanced": 0, "unequal": 1}[scenario],
+        n,
+        b,
+        {"train": 0, "eval": 1}[role],
+        {"context": 0, "action": 1, "reward": 2}[stage],
+    )
+
+
+def _independent_generator(seed, key):
+    sequence = np.random.SeedSequence(entropy=seed, spawn_key=key)
+    return np.random.Generator(np.random.PCG64(sequence))
+
+
+def _all_combos(scenarios):
+    return [
+        (s, n, b, r, st)
+        for s in scenarios
+        for n in SIZES
+        for b in range(1, 1001)
+        for r in ROLES
+        for st in STAGES
+    ]
+
+
+@pytest.fixture
+def full_grid_config(tmp_path):
+    raw = _changed(("level3_enabled",), True)
+    return load_config(_write(tmp_path, raw, "level3.json"), mode="final")
+
+
+def test_literal_spawn_keys_and_split_ids(final_config, full_grid_config):
+    first = stream_descriptor(final_config, "balanced", 500, 1, "train", "context")
+    assert first.spawn_key == (100, 0, 500, 1, 0, 0)
+    assert first.split_id == "design_v1:balanced:n0500:b0001:train"
+    assert (first.base_seed, first.bit_generator, first.rng_mapping_version) == (
+        SEED,
+        "PCG64",
+        "streams_v1",
+    )
+    assert first.numpy_version == np.__version__
+    last = stream_descriptor(full_grid_config, "unequal", 2000, 1000, "eval", "reward")
+    assert last.spawn_key == (100, 1, 2000, 1000, 1, 2)
+    assert last.split_id == "design_v1:unequal:n2000:b1000:eval"
+    assert split_id(final_config, "balanced", 1000, 42, "eval") == (
+        "design_v1:balanced:n1000:b0042:eval"
+    )
+
+
+def test_full_planned_grid_keys_are_unique_and_exact(full_grid_config):
+    descriptors = list(iter_stream_descriptors(full_grid_config))
+    keys = [d.spawn_key for d in descriptors]
+    assert len(keys) == 2 * 3 * 1000 * 2 * 3 == 36000
+    assert len(set(keys)) == 36000
+    assert set(keys) == {_expected_key(*c) for c in _all_combos(SCENARIOS)}
+    for d in descriptors:
+        assert d.spawn_key == _expected_key(d.scenario, d.n, d.replication_id, d.role, d.stage)
+        assert d.base_seed == SEED
+    split_ids = [d.split_id for d in descriptors]
+    assert len(set(split_ids)) == 12000
+    assert all(split_ids.count(s) == 3 for s in split_ids[:30])
+
+
+def test_core_grid_keys_are_unique_and_balanced_only(final_config):
+    keys = [d.spawn_key for d in iter_stream_descriptors(final_config)]
+    assert len(keys) == len(set(keys)) == 18000
+    assert {k[1] for k in keys} == {0}
+    assert set(keys) == {_expected_key(*c) for c in _all_combos(("balanced",))}
+
+
+def test_mapping_is_invariant_to_iteration_order(full_grid_config):
+    combos = _all_combos(SCENARIOS)
+    forward = {c: stream_descriptor(full_grid_config, *c) for c in combos}
+    backward = {c: stream_descriptor(full_grid_config, *c) for c in reversed(combos)}
+    shuffled = combos[:]
+    random.Random(830).shuffle(shuffled)
+    permuted = {c: stream_descriptor(full_grid_config, *c) for c in shuffled}
+    assert forward == backward == permuted
+
+
+def test_draws_are_invariant_to_creation_and_consumption_order(full_grid_config):
+    subset = [c for c in _all_combos(SCENARIOS) if c[2] in (1, 2, 1000)]
+    forward = {c: make_stream(full_grid_config, *c).random(64) for c in subset}
+    generators = {c: make_stream(full_grid_config, *c) for c in reversed(subset)}
+    backward = {c: generators[c].random(64) for c in subset[::-1]}
+    assert all(np.array_equal(forward[c], backward[c]) for c in subset)
+
+
+@pytest.mark.parametrize("role", ROLES)
+@pytest.mark.parametrize("stage", STAGES)
+def test_same_key_replays_identically(final_config, role, stage):
+    first = make_stream(final_config, "balanced", 500, 7, role, stage).random(1000)
+    again = make_stream(final_config, "balanced", 500, 7, role, stage).random(1000)
+    reloaded = load_config(CONFIG_PATH, mode="final")
+    replay = make_stream(reloaded, "balanced", 500, 7, role, stage).random(1000)
+    reference = _independent_generator(
+        SEED, _expected_key("balanced", 500, 7, role, stage)
+    ).random(1000)
+    assert np.array_equal(first, again)
+    assert np.array_equal(first, replay)
+    assert np.array_equal(first, reference)
+
+
+@pytest.mark.parametrize("role", ROLES)
+@pytest.mark.parametrize("stage", STAGES)
+def test_different_base_seed_gives_different_draws(tmp_path, final_config, role, stage):
+    other = load_config(_write(tmp_path, _changed(("base_seed",), 1)), mode="final")
+    assert other.config_sha256 == final_config.config_sha256
+    ours = stream_descriptor(final_config, "balanced", 500, 7, role, stage)
+    theirs = stream_descriptor(other, "balanced", 500, 7, role, stage)
+    assert ours.spawn_key == theirs.spawn_key and theirs.base_seed == 1
+    assert not np.array_equal(ours.generator().random(1000), theirs.generator().random(1000))
+
+
+def test_each_key_component_gives_different_draws(full_grid_config):
+    base = ("balanced", 500, 1, "train", "context")
+    neighbours = [
+        ("unequal", 500, 1, "train", "context"),
+        ("balanced", 1000, 1, "train", "context"),
+        ("balanced", 500, 2, "train", "context"),
+        ("balanced", 500, 1, "eval", "context"),
+        ("balanced", 500, 1, "train", "action"),
+        ("balanced", 500, 1, "train", "reward"),
+    ]
+    draws = [make_stream(full_grid_config, *c).random(1000) for c in [base] + neighbours]
+    for i in range(len(draws)):
+        for j in range(i + 1, len(draws)):
+            assert not np.array_equal(draws[i], draws[j]), (i, j)
+
+
+def test_streams_ignore_and_do_not_touch_global_rng(final_config):
+    key = ("balanced", 2000, 3, "eval", "reward")
+    np.random.seed(123)
+    random.seed(123)
+    np_state, py_state = np.random.get_state(), random.getstate()
+    first = make_stream(final_config, *key).random(10)
+    after = np.random.get_state()
+    assert np_state[0] == after[0] and np.array_equal(np_state[1], after[1])
+    assert np_state[2:] == after[2:] and random.getstate() == py_state
+    np.random.seed(999)
+    random.seed(999)
+    assert np.array_equal(first, make_stream(final_config, *key).random(10))
+
+
+def test_stream_code_has_no_fragile_seeding():
+    text = Path(config_module.__file__).read_text(encoding="utf-8")
+    code = "\n".join(line.split("#", 1)[0] for line in text.splitlines())
+    for pattern in (
+        r"\bhash\(",
+        r"\.spawn\(",
+        r"\bimport time\b",
+        r"\bdatetime\b",
+        r"\bimport random\b",
+        r"np\.random\.seed",
+        r"default_rng\(",
+        r"np\.random\.(rand|random|normal|uniform|binomial|beta|integers)\(",
+    ):
+        assert not re.search(pattern, code), pattern
+
+
+def test_split_descriptors_persist_and_regenerate(final_config):
+    split = split_stream_descriptors(final_config, "balanced", 2000, 1000, "eval")
+    assert list(split) == list(STAGES)
+    assert [d.spawn_key[-1] for d in split.values()] == [0, 1, 2]
+    assert {d.split_id for d in split.values()} == {"design_v1:balanced:n2000:b1000:eval"}
+    for stage, d in split.items():
+        record = json.loads(json.dumps(d.to_dict(), sort_keys=True))
+        restored = StreamDescriptor.from_dict(record)
+        assert restored == d
+        expected = make_stream(final_config, "balanced", 2000, 1000, "eval", stage)
+        assert np.array_equal(restored.generator().random(100), expected.random(100))
+
+
+@pytest.mark.parametrize(
+    "field, value",
+    [
+        ("spawn_key", [100, 0, 2000, 1000, 0, 0]),
+        ("spawn_key", [200, 0, 2000, 1000, 1, 0]),
+        ("spawn_key", [100, 0, 2000, 1000, 1]),
+        ("spawn_key", [100, 0, 2000, 1000, 1, 0.0]),
+        ("spawn_key", (100, 0, 2000, 1000, 1, 0)),
+        ("stage", "reward"),
+        ("stage", "noise"),
+        ("role", "train"),
+        ("scenario", "unequal"),
+        ("scenario", ["balanced"]),
+        ("n", "2000"),
+        ("replication_id", True),
+        ("split_id", "design_v1:balanced:n2000:b1000:train"),
+        ("rng_mapping_version", "streams_v2"),
+        ("bit_generator", "MT19937"),
+        ("base_seed", -1),
+        ("base_seed", 8302026.0),
+        ("base_seed", True),
+        ("numpy_version", None),
+    ],
+)
+def test_tampered_descriptor_is_rejected(final_config, field, value):
+    record = stream_descriptor(final_config, "balanced", 2000, 1000, "eval", "context")
+    record = record.to_dict()
+    record[field] = value
+    with pytest.raises(ConfigError):
+        StreamDescriptor.from_dict(record)
+
+
+def test_descriptor_with_missing_or_extra_key_is_rejected(final_config):
+    record = stream_descriptor(final_config, "balanced", 500, 1, "train", "action").to_dict()
+    with pytest.raises(ConfigError, match="unknown keys"):
+        StreamDescriptor.from_dict({**record, "extra": 1})
+    del record["numpy_version"]
+    with pytest.raises(ConfigError, match="missing keys"):
+        StreamDescriptor.from_dict(record)
+
+
+@pytest.mark.parametrize(
+    "args",
+    [
+        ("unequal", 500, 1, "train", "context"),
+        ("Balanced", 500, 1, "train", "context"),
+        (0, 500, 1, "train", "context"),
+        ("balanced", 750, 1, "train", "context"),
+        ("balanced", 500.0, 1, "train", "context"),
+        ("balanced", 500, 0, "train", "context"),
+        ("balanced", 500, 1001, "train", "context"),
+        ("balanced", 500, True, "train", "context"),
+        ("balanced", 500, 1.0, "train", "context"),
+        ("balanced", 500, 1, "test", "context"),
+        ("balanced", 500, 1, 0, "context"),
+        ("balanced", 500, 1, "train", "noise"),
+        ("balanced", 500, 1, "train", 0),
+    ],
+)
+def test_invalid_stream_requests_are_rejected(final_config, args):
+    with pytest.raises(ConfigError):
+        make_stream(final_config, *args)
+
+
+def test_stream_helper_requires_validated_config(final_config):
+    with pytest.raises(ConfigError):
+        make_stream(final_config.to_dict(), "balanced", 500, 1, "train", "context")
+
+
+def test_smoke_streams_cover_only_planned_replications(final_config):
+    smoke = load_config(CONFIG_PATH, mode="smoke")
+    descriptors = list(iter_stream_descriptors(smoke))
+    assert len(descriptors) == len({d.spawn_key for d in descriptors}) == 3 * 2 * 3
+    with pytest.raises(ConfigError, match="replication_id"):
+        make_stream(smoke, "balanced", 500, 2, "train", "context")
+    # Keys depend only on (seed, s, n, b, role, stage): smoke b=1 replays final b=1
+    # data by design; the run identity, not the stream, marks the run as smoke.
+    key = ("balanced", 500, 1, "train", "context")
+    assert stream_descriptor(smoke, *key) == stream_descriptor(final_config, *key)
+    assert smoke.run_identity_sha256 != final_config.run_identity_sha256

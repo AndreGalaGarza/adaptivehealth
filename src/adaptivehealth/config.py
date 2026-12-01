@@ -3,6 +3,8 @@
 Every scientific value is locked. Only ``base_seed`` and the Level 2/3 scope switches
 may differ between final configurations. Smoke mode may additionally use fewer
 replications, is marked as such in its identity, and can never claim a complete run.
+
+Also provides the ``streams_v1`` random-stream mapping (SPEC §18.2).
 """
 
 from __future__ import annotations
@@ -13,6 +15,8 @@ from collections.abc import Iterator
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any, Literal
+
+import numpy as np
 
 Mode = Literal["final", "smoke"]
 
@@ -426,3 +430,192 @@ def load_config(path: Path, *, mode: Mode) -> ExperimentConfig:
             raw = {**raw, "replications_per_condition": SMOKE_DEFAULT_REPLICATIONS}
     _validate_values(raw, mode, list)
     return _build(mode, raw)
+
+
+# --- streams_v1 random-stream mapping (SPEC §18.2) ----------------------------------
+#
+# Every generator is built from its own literal key:
+#   SeedSequence(entropy=base_seed,
+#                spawn_key=(namespace, scenario_code, n, b, role_code, stage_code))
+# wrapped in PCG64 and Generator. No hash(), global RNG, clock seed or sequential
+# .spawn() is used, so the mapping cannot depend on loop order or scheduling.
+
+RNG_MAPPING_VERSION = "streams_v1"
+BIT_GENERATOR = "PCG64"
+DGP_NAMESPACE = 100
+SCENARIO_CODES: dict[str, int] = {"balanced": 0, "unequal": 1}
+ROLE_CODES: dict[str, int] = {"train": 0, "eval": 1}
+STAGE_CODES: dict[str, int] = {"context": 0, "action": 1, "reward": 2}
+
+_DESCRIPTOR_KEYS = frozenset(
+    {
+        "rng_mapping_version",
+        "bit_generator",
+        "base_seed",
+        "spawn_key",
+        "split_id",
+        "scenario",
+        "n",
+        "replication_id",
+        "role",
+        "stage",
+        "numpy_version",
+    }
+)
+
+
+def _require_code(value: Any, codes: dict[str, int], name: str) -> int:
+    if type(value) is not str or value not in codes:
+        raise ConfigError(f"{name}: must be one of {list(codes)}, got {value!r}")
+    return codes[value]
+
+
+def _check_condition(
+    config: ExperimentConfig, scenario: Any, n: Any, replication_id: Any
+) -> None:
+    # Instances are validated on construction and frozen; deep revalidation per stream
+    # would only repeat that work across the whole grid.
+    if not isinstance(config, ExperimentConfig):
+        raise ConfigError(f"expected ExperimentConfig, got {type(config).__name__}")
+    _require_code(scenario, SCENARIO_CODES, "scenario")
+    if scenario not in config.scenarios:
+        raise ConfigError(
+            f"scenario: {scenario!r} is not enabled; enabled: {list(config.scenarios)}"
+        )
+    if type(n) is not int or n not in config.sample_sizes:
+        raise ConfigError(f"n: must be one of {list(config.sample_sizes)}, got {n!r}")
+    last = config.replications_per_condition
+    if type(replication_id) is not int or not 1 <= replication_id <= last:
+        raise ConfigError(
+            f"replication_id: must be an integer in 1..{last}, got {replication_id!r}"
+        )
+
+
+def split_id(
+    config: ExperimentConfig, scenario: str, n: int, replication_id: int, role: str
+) -> str:
+    """Canonical split ID, e.g. ``design_v1:balanced:n0500:b0001:train``."""
+    _check_condition(config, scenario, n, replication_id)
+    _require_code(role, ROLE_CODES, "role")
+    return f"{config.design_version}:{scenario}:n{n:04d}:b{replication_id:04d}:{role}"
+
+
+@dataclass(frozen=True)
+class StreamDescriptor:
+    """Complete, persistable lineage of one purpose-specific generator."""
+
+    rng_mapping_version: str
+    bit_generator: str
+    base_seed: int
+    spawn_key: tuple[int, ...]
+    split_id: str
+    scenario: str
+    n: int
+    replication_id: int
+    role: str
+    stage: str
+    numpy_version: str
+
+    def generator(self) -> np.random.Generator:
+        """A fresh generator positioned at the start of this stream."""
+        sequence = np.random.SeedSequence(entropy=self.base_seed, spawn_key=self.spawn_key)
+        return np.random.Generator(np.random.PCG64(sequence))
+
+    def to_dict(self) -> dict[str, Any]:
+        return {**asdict(self), "spawn_key": list(self.spawn_key)}
+
+    @classmethod
+    def from_dict(cls, record: dict[str, Any]) -> StreamDescriptor:
+        """Rebuild a persisted descriptor, checking it against the streams_v1 rules."""
+        _check_keys(record, set(_DESCRIPTOR_KEYS), "stream descriptor")
+        key = record["spawn_key"]
+        if type(key) is not list or not all(type(k) is int for k in key):
+            raise ConfigError(f"spawn_key: must be a list of integers, got {key!r}")
+        for name in ("base_seed", "n", "replication_id"):
+            if type(record[name]) is not int:
+                raise ConfigError(f"{name}: must be an integer, got {record[name]!r}")
+        for name in _DESCRIPTOR_KEYS - {"base_seed", "n", "replication_id", "spawn_key"}:
+            if type(record[name]) is not str:
+                raise ConfigError(f"{name}: must be a string, got {record[name]!r}")
+        d = cls(**{**record, "spawn_key": tuple(key)})
+        expected_key = (
+            DGP_NAMESPACE,
+            _require_code(d.scenario, SCENARIO_CODES, "scenario"),
+            d.n,
+            d.replication_id,
+            _require_code(d.role, ROLE_CODES, "role"),
+            _require_code(d.stage, STAGE_CODES, "stage"),
+        )
+        design = _frozen_design()["design_version"]
+        expected_split = f"{design}:{d.scenario}:n{d.n:04d}:b{d.replication_id:04d}:{d.role}"
+        if (
+            d.rng_mapping_version != RNG_MAPPING_VERSION
+            or d.bit_generator != BIT_GENERATOR
+            or d.base_seed < 0
+            or d.spawn_key != expected_key
+            or d.split_id != expected_split
+        ):
+            raise ConfigError(f"stream descriptor violates {RNG_MAPPING_VERSION}: {record}")
+        return d
+
+
+def stream_descriptor(
+    config: ExperimentConfig,
+    scenario: str,
+    n: int,
+    replication_id: int,
+    role: str,
+    stage: str,
+) -> StreamDescriptor:
+    """Derive the exact streams_v1 descriptor for one ``(s, n, b, role, stage)``."""
+    sid = split_id(config, scenario, n, replication_id, role)
+    stage_code = _require_code(stage, STAGE_CODES, "stage")
+    return StreamDescriptor(
+        rng_mapping_version=config.rng_mapping_version,
+        bit_generator=BIT_GENERATOR,
+        base_seed=config.base_seed,
+        spawn_key=(
+            DGP_NAMESPACE,
+            SCENARIO_CODES[scenario],
+            n,
+            replication_id,
+            ROLE_CODES[role],
+            stage_code,
+        ),
+        split_id=sid,
+        scenario=scenario,
+        n=n,
+        replication_id=replication_id,
+        role=role,
+        stage=stage,
+        numpy_version=np.__version__,
+    )
+
+
+def make_stream(
+    config: ExperimentConfig,
+    scenario: str,
+    n: int,
+    replication_id: int,
+    role: str,
+    stage: str,
+) -> np.random.Generator:
+    """Return the independent generator for one split stage (SPEC §17 contract)."""
+    return stream_descriptor(config, scenario, n, replication_id, role, stage).generator()
+
+
+def split_stream_descriptors(
+    config: ExperimentConfig, scenario: str, n: int, replication_id: int, role: str
+) -> dict[str, StreamDescriptor]:
+    """The three purpose-specific descriptors of one split, keyed by stage name."""
+    return {
+        stage: stream_descriptor(config, scenario, n, replication_id, role, stage)
+        for stage in STAGE_CODES
+    }
+
+
+def iter_stream_descriptors(config: ExperimentConfig) -> Iterator[StreamDescriptor]:
+    """Every planned DGP stream descriptor of ``config``, in plan order."""
+    for scenario, n, b in config.iter_replications():
+        for role in ROLE_CODES:
+            yield from split_stream_descriptors(config, scenario, n, b, role).values()
