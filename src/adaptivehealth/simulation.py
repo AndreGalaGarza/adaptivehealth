@@ -1,9 +1,9 @@
-"""Frozen context generator, reward moments and typed observation batches.
+"""Frozen context generator, known logger, reward moments and typed observation batches.
 
-SPEC §§5, 16.1, 17. Random numbers are drawn only by :func:`sample_context`, from the
-generator the caller passes in; every other function is pure. Nothing is written to
-disk. Every invalid input raises a typed error; no value is coerced, dropped or
-repaired.
+SPEC §§5, 6, 16.1, 17. Random numbers are drawn only by :func:`sample_context` and
+:func:`assign_actions`, from the generator the caller passes in; every other function
+is pure. Nothing is written to disk. Every invalid input raises a typed error; no
+value is coerced, dropped or repaired.
 
 A batch is one split of independent synthetic decisions. ``row_id`` is a row label
 within a split, never a participant identity.
@@ -121,27 +121,34 @@ def _context_value_problem(context: np.ndarray) -> str | None:
     return None
 
 
-def _require_context_and_actions(context: Any, actions: Any) -> None:
-    for name, array in (("context", context), ("actions", actions)):
-        if type(array) is not np.ndarray:
-            raise SchemaError(
-                f"{name}: must be a numpy.ndarray, got {type(array).__name__}"
-            )
+def _require_ndarray(name: str, array: Any) -> None:
+    # Exact ndarray only: subclasses (e.g. masked arrays) can hide values.
+    if type(array) is not np.ndarray:
+        raise SchemaError(f"{name}: must be a numpy.ndarray, got {type(array).__name__}")
+
+
+def _require_context(context: Any) -> None:
+    _require_ndarray("context", context)
     if context.ndim != 2 or context.shape[0] < 1 or context.shape[1] != 3:
         raise SchemaError(
             f"context: shape must be (n, 3) with n >= 1, got {context.shape}"
         )
     if context.dtype != np.float64:
         raise SchemaError(f"context: dtype must be float64, got {context.dtype}")
+    problem = _context_value_problem(context)
+    if problem:
+        raise SchemaError(problem)
+
+
+def _require_context_and_actions(context: Any, actions: Any) -> None:
+    _require_context(context)
+    _require_ndarray("actions", actions)
     if actions.shape != (context.shape[0],):
         raise SchemaError(
             f"actions: shape must be ({context.shape[0]},), got {actions.shape}"
         )
     if not np.issubdtype(actions.dtype, np.integer):
         raise SchemaError(f"actions: dtype must be integer, got {actions.dtype}")
-    problem = _context_value_problem(context)
-    if problem:
-        raise SchemaError(problem)
     if not np.isin(actions, (0, 1)).all():
         raise SchemaError("actions: values must be 0 or 1")
 
@@ -159,6 +166,7 @@ def sample_context(rng: np.random.Generator, n: int) -> np.ndarray:
         )
     if type(n) is not int or n < 1:
         raise SchemaError(f"n: must be a positive integer, got {n!r}")
+    # Draw order below is frozen for replay.
     c1 = rng.uniform(C1_LOW, C1_HIGH, size=n)
     c2 = rng.random(n) < C2_PROBABILITY
     c3 = rng.random(n) < C3_PROBABILITY
@@ -198,6 +206,79 @@ def reward_moments(context: np.ndarray, actions: np.ndarray) -> RewardMoments:
         variance=mean * (REWARD_SCALE - mean) / (REWARD_KAPPA + 1.0),
         alpha=REWARD_KAPPA * q,
         beta=REWARD_KAPPA * (1.0 - q),
+    )
+
+
+# --- known logging policy (SPEC §6) ---------------------------------------------------
+
+
+def _known_e1(context: np.ndarray, scenario: str) -> np.ndarray:
+    """``e_s(1|C)`` of the known logger for an already validated context."""
+    if scenario == "balanced":
+        return np.full(context.shape[0], BALANCED_E1)
+    return np.where(
+        context[:, 1] == 1.0, UNEQUAL_E1_BY_C2[1], UNEQUAL_E1_BY_C2[0]
+    )
+
+
+def logging_probabilities(context: np.ndarray, scenario: str) -> np.ndarray:
+    """Known logging probabilities, float64 ``(n, 2)``: ``[P(A=0|C), P(A=1|C)]``.
+
+    ``balanced`` gives 0.5/0.5; ``unequal`` gives ``P(A=1|C)`` of 0.2 when ``C2=0``
+    and 0.8 when ``C2=1``. Defining the unequal formula here does not enable a Level 3
+    run: simulation streams exist only for scenarios enabled in the configuration.
+    """
+    _require_context(context)
+    if type(scenario) is not str or scenario not in SCENARIO_CODES:
+        raise SchemaError(
+            f"scenario: must be one of {list(SCENARIO_CODES)}, got {scenario!r}"
+        )
+    e1 = _known_e1(context, scenario)
+    probabilities = np.column_stack([1.0 - e1, e1])
+    if not (
+        np.isfinite(probabilities) & (probabilities > 0.0) & (probabilities < 1.0)
+    ).all():
+        raise PositivityError(
+            "logging probabilities: both actions need probability in (0, 1)",
+            scenario=scenario,
+        )
+    return probabilities
+
+
+class ActionAssignment(NamedTuple):
+    """Logged actions with the probabilities that generated them (read-only arrays)."""
+
+    actions: np.ndarray
+    probabilities: np.ndarray
+    e_logged: np.ndarray
+
+    @property
+    def e1(self) -> np.ndarray:
+        """``e_s(1|C)``: the vector used to draw the actions."""
+        return self.probabilities[:, 1]
+
+
+def assign_actions(
+    rng: np.random.Generator, context: np.ndarray, scenario: str
+) -> ActionAssignment:
+    """Draw ``A ~ Bernoulli(e_s(1|C))`` and record the observed-action probability.
+
+    ``rng`` must be the split's action stream, ``make_stream(..., "action")``, in a
+    simulation. One uniform is drawn per row, in row order, and ``A=1`` when it is
+    below ``e1``. ``e_logged = A*e1 + (1-A)*(1-e1)`` uses that same ``e1`` vector.
+    """
+    if not isinstance(rng, np.random.Generator):
+        raise ProvenanceError(
+            f"rng: must be a numpy.random.Generator, got {type(rng).__name__}"
+        )
+    probabilities = _frozen_copy(logging_probabilities(context, scenario), np.float64)
+    e1 = probabilities[:, 1]
+    actions = _frozen_copy(rng.random(e1.shape[0]) < e1, np.int8)
+    e_logged = actions * e1 + (1 - actions) * (1.0 - e1)
+    return ActionAssignment(
+        actions=actions,
+        probabilities=probabilities,
+        e_logged=_frozen_copy(e_logged, np.float64),
     )
 
 
@@ -411,13 +492,7 @@ class _ObservationBatch:
             raise self._error(
                 PositivityError, "e_logged: values must be finite and in (0, 1]"
             )
-        if self.logging_scenario == "balanced":
-            known = np.full(self.n_train, BALANCED_E1)
-        else:
-            known = np.where(
-                self.context[:, 1] == 1.0, UNEQUAL_E1_BY_C2[1], UNEQUAL_E1_BY_C2[0]
-            )
-        if not np.array_equal(e1, known):
+        if not np.array_equal(e1, _known_e1(self.context, self.logging_scenario)):
             raise self._error(
                 PositivityError,
                 f"e1: differs from the known {self.logging_scenario!r} logger",
