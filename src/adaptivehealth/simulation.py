@@ -1,8 +1,9 @@
-"""Typed, immutable observation batches and provenance checks (SPEC §§16.1, 17).
+"""Frozen context generator, reward moments and typed observation batches.
 
-This module holds in-memory containers and validators only. It draws no random numbers
-and writes nothing to disk. Every invalid input raises a typed error; no value is
-coerced, dropped or repaired.
+SPEC §§5, 16.1, 17. Random numbers are drawn only by :func:`sample_context`, from the
+generator the caller passes in; every other function is pure. Nothing is written to
+disk. Every invalid input raises a typed error; no value is coerced, dropped or
+repaired.
 
 A batch is one split of independent synthetic decisions. ``row_id`` is a row label
 within a split, never a participant identity.
@@ -12,7 +13,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from dataclasses import dataclass, fields
-from typing import Any, ClassVar
+from typing import Any, ClassVar, NamedTuple
 
 import numpy as np
 
@@ -30,8 +31,23 @@ from adaptivehealth.config import (
 DESIGN_VERSION = "design_v1"
 CONTEXT_COLUMNS: tuple[str, ...] = ("C1", "C2", "C3")
 BATCH_COLUMNS: tuple[str, ...] = ("row_id", "context", "A", "e1", "e_logged", "R")
-# Frozen reward support and known loggers (SPEC §§5, 6).
+# Frozen context distribution: C1 ~ Uniform(low, high), C2 and C3 ~ Bernoulli (SPEC §5).
+C1_LOW = 0.0
+C1_HIGH = 60.0
+C2_PROBABILITY = 0.5
+C3_PROBABILITY = 0.5
+# Frozen conditional mean:
+#   mu = intercept + C1*c1 + C2*c2 + C3*c3 + a*(A + A_C2*c2 + A_C3*c3)
+MU_INTERCEPT = 10.0
+MU_C1 = 0.1
+MU_C2 = 4.0
+MU_C3 = 2.0
+MU_A = -2.0
+MU_A_C2 = 8.0
+MU_A_C3 = 2.0
+# Frozen scaled-beta reward and known loggers (SPEC §§5, 6).
 REWARD_SCALE = 60.0
+REWARD_KAPPA = 20.0
 BALANCED_E1 = 0.5
 UNEQUAL_E1_BY_C2: tuple[float, float] = (0.2, 0.8)
 # SPEC §18.4 scalar tolerance; propensities are at most 1.
@@ -87,6 +103,102 @@ class ExperimentIncompleteError(_RunContext, RuntimeError):
 
 class OutputCollisionError(_RunContext, FileExistsError):
     """Attempt to overwrite an existing finalized run."""
+
+
+# --- context, conditional mean and reward moments (SPEC §5) ---------------------------
+
+
+def _context_value_problem(context: np.ndarray) -> str | None:
+    """First encoding or range violation of an ``(n, 3)`` float context, if any."""
+    if not np.isfinite(context).all():
+        return "context: values must be finite"
+    c1 = context[:, 0]
+    if not ((c1 >= C1_LOW) & (c1 <= C1_HIGH)).all():
+        return "C1: values must lie in [0, 60]"
+    for column in (1, 2):
+        if not np.isin(context[:, column], (0.0, 1.0)).all():
+            return f"{CONTEXT_COLUMNS[column]}: values must be 0 or 1"
+    return None
+
+
+def _require_context_and_actions(context: Any, actions: Any) -> None:
+    for name, array in (("context", context), ("actions", actions)):
+        if type(array) is not np.ndarray:
+            raise SchemaError(
+                f"{name}: must be a numpy.ndarray, got {type(array).__name__}"
+            )
+    if context.ndim != 2 or context.shape[0] < 1 or context.shape[1] != 3:
+        raise SchemaError(
+            f"context: shape must be (n, 3) with n >= 1, got {context.shape}"
+        )
+    if context.dtype != np.float64:
+        raise SchemaError(f"context: dtype must be float64, got {context.dtype}")
+    if actions.shape != (context.shape[0],):
+        raise SchemaError(
+            f"actions: shape must be ({context.shape[0]},), got {actions.shape}"
+        )
+    if not np.issubdtype(actions.dtype, np.integer):
+        raise SchemaError(f"actions: dtype must be integer, got {actions.dtype}")
+    problem = _context_value_problem(context)
+    if problem:
+        raise SchemaError(problem)
+    if not np.isin(actions, (0, 1)).all():
+        raise SchemaError("actions: values must be 0 or 1")
+
+
+def sample_context(rng: np.random.Generator, n: int) -> np.ndarray:
+    """Draw ``n`` independent contexts as a float64 ``(n, 3)`` matrix ``[C1, C2, C3]``.
+
+    ``rng`` must be the split's context stream, ``make_stream(..., "context")``, in a
+    simulation; validation checks pass their own separately keyed generator. The draw
+    order is part of replay: all ``n`` values of C1, then of C2, then of C3.
+    """
+    if not isinstance(rng, np.random.Generator):
+        raise ProvenanceError(
+            f"rng: must be a numpy.random.Generator, got {type(rng).__name__}"
+        )
+    if type(n) is not int or n < 1:
+        raise SchemaError(f"n: must be a positive integer, got {n!r}")
+    c1 = rng.uniform(C1_LOW, C1_HIGH, size=n)
+    c2 = rng.random(n) < C2_PROBABILITY
+    c3 = rng.random(n) < C3_PROBABILITY
+    return np.column_stack([c1, c2, c3]).astype(np.float64)
+
+
+def mu(context: np.ndarray, actions: np.ndarray) -> np.ndarray:
+    """Exact conditional mean ``E[R | C, A]`` in minutes, row by row."""
+    _require_context_and_actions(context, actions)
+    c1, c2, c3 = context[:, 0], context[:, 1], context[:, 2]
+    effect = MU_A + MU_A_C2 * c2 + MU_A_C3 * c3
+    return MU_INTERCEPT + MU_C1 * c1 + MU_C2 * c2 + MU_C3 * c3 + actions * effect
+
+
+class RewardMoments(NamedTuple):
+    """Per-row moments and beta shapes of ``R = 60 * Beta(alpha, beta)``."""
+
+    mean: np.ndarray
+    variance: np.ndarray
+    alpha: np.ndarray
+    beta: np.ndarray
+
+    @property
+    def second_moment(self) -> np.ndarray:
+        """``E[R^2 | C, A]`` in minutes squared."""
+        return self.mean**2 + self.variance
+
+
+def reward_moments(context: np.ndarray, actions: np.ndarray) -> RewardMoments:
+    """Exact mean, variance and beta shapes of the reward given context and action."""
+    mean = mu(context, actions)
+    q = mean / REWARD_SCALE
+    if not ((q > 0.0) & (q < 1.0)).all():
+        raise SchemaError("reward mean: mu/60 must lie strictly inside (0, 1)")
+    return RewardMoments(
+        mean=mean,
+        variance=mean * (REWARD_SCALE - mean) / (REWARD_KAPPA + 1.0),
+        alpha=REWARD_KAPPA * q,
+        beta=REWARD_KAPPA * (1.0 - q),
+    )
 
 
 # --- observation batches --------------------------------------------------------------
@@ -281,16 +393,9 @@ class _ObservationBatch:
             raise self._error(
                 SchemaError, f"row_id: must be unique and cover exactly 0..{n - 1}"
             )
-        if not np.isfinite(self.context).all():
-            raise self._error(SchemaError, "context: values must be finite")
-        c1 = self.context[:, 0]
-        if not ((c1 >= 0.0) & (c1 <= REWARD_SCALE)).all():
-            raise self._error(SchemaError, "C1: values must lie in [0, 60]")
-        for column in (1, 2):
-            if not np.isin(self.context[:, column], (0.0, 1.0)).all():
-                raise self._error(
-                    SchemaError, f"{CONTEXT_COLUMNS[column]}: values must be 0 or 1"
-                )
+        problem = _context_value_problem(self.context)
+        if problem:
+            raise self._error(SchemaError, problem)
         if not np.isin(self.A, (0, 1)).all():
             raise self._error(SchemaError, "A: values must be 0 or 1")
         if not np.isfinite(self.R).all():
