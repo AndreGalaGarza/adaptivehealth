@@ -1,6 +1,5 @@
-"""T05 DGP tests: TEST-002 (mean), TEST-003 (context screen), TEST-004 (moments).
-
-No reward or action is drawn here; stochastic reward checks (TEST-005) belong to T07.
+"""DGP tests: TEST-002 (mean), TEST-003 (context screen), TEST-004 (moments) from T05;
+TEST-005 (scaled-beta reward draws and N=100000 reward screen) from T07.
 """
 
 import dataclasses
@@ -16,6 +15,8 @@ from adaptivehealth.simulation import (
     ProvenanceError,
     RewardMoments,
     SchemaError,
+    assign_actions,
+    draw_rewards,
     mu,
     reward_moments,
     sample_context,
@@ -331,3 +332,181 @@ def test_context_stochastic_screen(record_property):
         if status != "PASS":
             flagged.append(name)
     assert not flagged, f"stochastic flags requiring documented review: {flagged}"
+
+
+# --- T07: scaled-beta reward draws ---------------------------------------------------
+
+
+def _generator(*spawn_key):
+    sequence = np.random.SeedSequence(entropy=VALIDATION_SEED, spawn_key=spawn_key)
+    return np.random.Generator(np.random.PCG64(sequence))
+
+
+class _FixedBeta(np.random.Generator):
+    """Generator whose beta draws are prescribed; records every call."""
+
+    def __init__(self, values):
+        super().__init__(np.random.PCG64(0))
+        self.values = np.asarray(values, dtype=np.float64)
+        self.calls = []
+
+    def beta(self, a, b, size=None):
+        self.calls.append((np.array(a), np.array(b)))
+        return self.values.copy()
+
+
+def test_rewards_use_frozen_shapes_in_row_order():
+    context, actions, _ = _hand_rows()
+    rng = _FixedBeta(np.linspace(0.1, 0.9, len(actions)))
+    rewards = draw_rewards(rng, context, actions)
+    moments = reward_moments(context, actions)
+    assert len(rng.calls) == 1
+    alpha, beta = rng.calls[0]
+    assert np.array_equal(alpha, moments.alpha) and np.array_equal(beta, moments.beta)
+    assert np.array_equal(rewards, 60.0 * rng.values)
+    assert rewards.dtype == np.float64 and not rewards.flags.writeable
+
+
+def test_rewards_match_independent_beta_draws_and_replay():
+    context = sample_context(_generator(900, 5, 9), 2000)
+    actions = (np.arange(2000) % 2).astype(np.int8)
+    first = draw_rewards(_generator(900, 5, 10), context, actions)
+    again = draw_rewards(_generator(900, 5, 10), context, actions)
+    mean = 10 + 0.1 * context[:, 0] + 4 * context[:, 1] + 2 * context[:, 2]
+    mean = mean + actions * (-2 + 8 * context[:, 1] + 2 * context[:, 2])
+    reference = 60 * _generator(900, 5, 10).beta(20 * mean / 60, 20 * (1 - mean / 60))
+    assert np.array_equal(first, again)
+    np.testing.assert_allclose(first, reference, rtol=1e-12, atol=1e-12)
+    assert ((first > 0) & (first < 60)).all() and np.isfinite(first).all()
+    assert len(np.unique(first)) == 2000  # continuous: no rounding or point mass
+    assert not np.array_equal(first, mu(context, actions))  # a draw, not the mean
+
+
+@pytest.mark.parametrize(
+    "value, message",
+    [(0.0, "outside"), (1.0, "outside"), (-0.1, "outside"), (np.nan, "nonfinite"),
+     (np.inf, "nonfinite")],
+)
+def test_invalid_draws_fail_without_clipping_or_redraw(value, message):
+    context, actions, _ = _hand_rows()
+    values = np.full(len(actions), 0.5)
+    values[5] = value
+    rng = _FixedBeta(values)
+    with pytest.raises(SchemaError, match=message):
+        draw_rewards(rng, context, actions)
+    assert len(rng.calls) == 1
+
+
+@pytest.mark.parametrize(
+    "context, actions",
+    [
+        pytest.param(GOOD_CONTEXT, [0, 1], id="actions-list"),
+        pytest.param(GOOD_CONTEXT[:0], GOOD_ACTIONS[:0], id="empty"),
+        pytest.param(GOOD_CONTEXT, GOOD_ACTIONS[:1], id="misaligned"),
+        pytest.param(GOOD_CONTEXT, np.array([0, 2]), id="action-2"),
+        pytest.param(_with((0, 0), np.nan), GOOD_ACTIONS, id="c1-nan"),
+        pytest.param(_with((1, 1), 0.5), GOOD_ACTIONS, id="c2-fraction"),
+    ],
+)
+def test_malformed_reward_inputs_consume_no_random_numbers(context, actions):
+    rng = _generator(900, 5, 11)
+    state = rng.bit_generator.state
+    with pytest.raises(SchemaError):
+        draw_rewards(rng, context, actions)
+    assert rng.bit_generator.state == state
+
+
+def test_invalid_shapes_are_rejected_before_drawing(monkeypatch):
+    monkeypatch.setattr(simulation, "REWARD_SCALE", 20.0)
+    rng = _generator(900, 5, 12)
+    state = rng.bit_generator.state
+    with pytest.raises(SchemaError, match="strictly inside"):
+        draw_rewards(rng, np.array([[60.0, 1.0, 1.0]]), np.array([1]))
+    assert rng.bit_generator.state == state
+
+
+@pytest.mark.parametrize("rng", [None, 1, np.random, np.random.RandomState(1)])
+def test_rewards_require_a_generator(rng):
+    with pytest.raises(ProvenanceError, match="Generator"):
+        draw_rewards(rng, GOOD_CONTEXT, GOOD_ACTIONS)
+
+
+# --- TEST-005: prespecified stochastic reward screen (SPEC §18.4) --------------------
+
+# Validation-only keys (900, 5, stage); three elements, so they cannot equal any
+# six-element DGP key. Fixed before the first run; never changed after a flag.
+REWARD_KEYS = {"context": (900, 5, 0), "action": (900, 5, 1), "reward": (900, 5, 2)}
+
+
+def _validation_rows():
+    context = sample_context(_generator(*REWARD_KEYS["context"]), VALIDATION_N)
+    actions = assign_actions(
+        _generator(*REWARD_KEYS["action"]), context, "balanced"
+    ).actions
+    return context, actions
+
+
+def _reward_screens(rewards, context, actions):
+    """(group, statistic, observed, bound) for overall and each (C2, C3, A) cell."""
+    moments = reward_moments(context, actions)
+    groups = [("overall", np.ones(len(actions), bool))] + [
+        (
+            f"C2={c2},C3={c3},A={a}",
+            (context[:, 1] == c2) & (context[:, 2] == c3) & (actions == a),
+        )
+        for c2 in (0, 1)
+        for c3 in (0, 1)
+        for a in (0, 1)
+    ]
+    screens = []
+    for name, group in groups:
+        residual = rewards[group] - moments.mean[group]
+        variance = moments.variance[group]
+        z = residual.sum() / np.sqrt(variance.sum())
+        u = residual**2 - variance
+        sd_u = u.std(ddof=1)
+        assert sd_u > 0
+        screens.append((name, int(group.sum()), "Z_R", z, 6.0))
+        screens.append(
+            (name, int(group.sum()), "mean(U)/SE", u.mean() / (sd_u / np.sqrt(u.size)), 6.0)
+        )
+    return screens
+
+
+def test_reward_stochastic_screen(record_property):
+    context, actions = _validation_rows()
+    rewards = draw_rewards(_generator(*REWARD_KEYS["reward"]), context, actions)
+    assert np.isfinite(rewards).all() and ((rewards > 0) & (rewards < 60)).all()
+    record_property(
+        "screen",
+        f"TEST-005 N={VALIDATION_N} seed={VALIDATION_SEED} keys={REWARD_KEYS} "
+        f"min(R)={rewards.min():.8f} max(R)={rewards.max():.8f} "
+        f"A1={int(actions.sum())} A0={int((actions == 0).sum())}",
+    )
+    flagged = []
+    for name, size, statistic, value, bound in _reward_screens(rewards, context, actions):
+        status = "PASS" if abs(value) <= bound else "REVIEW"
+        record_property(
+            "screen",
+            f"TEST-005 {name} (n={size}): {statistic}={value:.6f} bound={bound} {status}",
+        )
+        if status != "PASS":
+            flagged.append(f"{name} {statistic}")
+    assert not flagged, f"stochastic flags requiring documented review: {flagged}"
+
+
+@pytest.mark.parametrize(
+    "defect",
+    [
+        pytest.param(lambda r, m: r + 0.5, id="shifted-mean"),
+        pytest.param(lambda r, m: m + 1.5 * (r - m), id="inflated-variance"),
+        pytest.param(lambda r, m: m + 0.0 * r, id="no-noise"),
+    ],
+)
+def test_reward_screen_detects_defects(defect):
+    context, actions = _validation_rows()
+    rewards = draw_rewards(_generator(*REWARD_KEYS["reward"]), context, actions)
+    wrong = defect(rewards, mu(context, actions))
+    screens = _reward_screens(wrong, context, actions)
+    overall = [value for name, _, _, value, _ in screens if name == "overall"]
+    assert max(abs(v) for v in overall) > 6.0

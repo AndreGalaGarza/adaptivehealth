@@ -1,9 +1,10 @@
-"""Frozen context generator, known logger, reward moments and typed observation batches.
+"""Frozen DGP: contexts, known logger, scaled-beta rewards and typed batches.
 
-SPEC §§5, 6, 16.1, 17. Random numbers are drawn only by :func:`sample_context` and
-:func:`assign_actions`, from the generator the caller passes in; every other function
-is pure. Nothing is written to disk. Every invalid input raises a typed error; no
-value is coerced, dropped or repaired.
+SPEC §§5, 6, 16.1, 17. Random numbers are drawn only by :func:`sample_context`,
+:func:`assign_actions` and :func:`draw_rewards`, from the generator the caller passes
+in; :func:`simulate_batch` gives each its own ``streams_v1`` stage stream. Every other
+function is pure. Nothing is written to disk. Every invalid input or draw raises a
+typed error; no value is coerced, clipped, dropped, redrawn or repaired.
 
 A batch is one split of independent synthetic decisions. ``row_id`` is a row label
 within a split, never a participant identity.
@@ -653,3 +654,92 @@ def validate_split_pair(train: TrainingBatch, evaluation: EvaluationBatch) -> No
         raise ProvenanceError(
             "train and eval hold identical contexts and rewards", **context
         )
+
+
+# --- scaled-beta rewards and complete batches (SPEC §§5, 12, 18.2) ---------------------
+
+
+def draw_rewards(
+    rng: np.random.Generator, context: np.ndarray, actions: np.ndarray
+) -> np.ndarray:
+    """Draw ``R = 60 * Beta(alpha, beta)`` row by row, read-only float64 ``(n,)``.
+
+    ``rng`` must be the split's reward stream, ``make_stream(..., "reward")``, in a
+    simulation. Shapes come from :func:`reward_moments`; inputs are validated before
+    any random number is consumed. One ``rng.beta`` call is made, in row order. A draw
+    that is nonfinite or outside ``(0, 60)`` raises :class:`SchemaError`; it is never
+    clipped, replaced or redrawn.
+    """
+    if not isinstance(rng, np.random.Generator):
+        raise ProvenanceError(
+            f"rng: must be a numpy.random.Generator, got {type(rng).__name__}"
+        )
+    moments = reward_moments(context, actions)
+    if not (
+        np.isfinite(moments.alpha)
+        & np.isfinite(moments.beta)
+        & (moments.alpha > 0.0)
+        & (moments.beta > 0.0)
+    ).all():
+        raise SchemaError("reward: beta shapes must be finite and positive")
+    rewards = REWARD_SCALE * rng.beta(moments.alpha, moments.beta)
+    if not np.isfinite(rewards).all():
+        raise SchemaError("reward: nonfinite draw (no redraw is attempted)")
+    outside = np.flatnonzero((rewards <= 0.0) | (rewards >= REWARD_SCALE))
+    if outside.size:
+        raise SchemaError(
+            f"reward: {outside.size} draw(s) outside (0, 60), first at position "
+            f"{int(outside[0])} (no clipping or redraw is attempted)"
+        )
+    return _frozen_copy(rewards, np.float64)
+
+
+def simulate_batch(
+    config: ExperimentConfig,
+    scenario: str,
+    n: int,
+    replication_id: int,
+    role: str,
+    *,
+    experiment_id: str,
+) -> TrainingBatch | EvaluationBatch:
+    """Generate one complete, validated split from its own three stage streams.
+
+    Contexts, actions and rewards each come from a fresh generator built from that
+    split's ``streams_v1`` key, so the same arguments replay identical data in the
+    same software environment, and train and eval never share a stream. The split
+    must be in the configured plan (otherwise :class:`ConfigError`). The batch is
+    kept in memory only.
+    """
+    streams = split_stream_descriptors(config, scenario, n, replication_id, role)
+    run_context = {
+        "experiment_id": experiment_id,
+        "scenario": scenario,
+        "n": n,
+        "b": replication_id,
+        "split_id": streams["context"].split_id,
+    }
+    if type(experiment_id) is not str or not experiment_id.strip():
+        raise SchemaError("experiment_id: must be a nonempty string", **run_context)
+    try:
+        context = sample_context(streams["context"].generator(), n)
+        assignment = assign_actions(streams["action"].generator(), context, scenario)
+        rewards = draw_rewards(streams["reward"].generator(), context, assignment.actions)
+    except (SchemaError, PositivityError, ProvenanceError) as error:
+        raise type(error)(str(error), **run_context) from error
+    return make_batch(
+        config,
+        experiment_id=experiment_id,
+        scenario=scenario,
+        n=n,
+        replication_id=replication_id,
+        role=role,
+        columns={
+            "row_id": np.arange(n),
+            "context": context,
+            "A": assignment.actions,
+            "e1": assignment.e1,
+            "e_logged": assignment.e_logged,
+            "R": rewards,
+        },
+    )

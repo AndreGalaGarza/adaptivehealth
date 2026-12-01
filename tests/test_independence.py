@@ -1,4 +1,4 @@
-"""T04 batch-container and provenance tests.
+"""T04 batch-container and provenance tests; T07 complete simulated batches (end).
 
 Covers the batch-level subset of TEST-013 (role types, split IDs), TEST-020 (propensity
 injection) and TEST-022 (empty, misaligned and nonfinite inputs). DEFERRED:
@@ -15,9 +15,20 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from adaptivehealth.config import ConfigError, load_config, split_stream_descriptors
+from adaptivehealth import simulation
+from adaptivehealth.config import (
+    ConfigError,
+    StreamDescriptor,
+    load_config,
+    make_stream,
+    split_stream_descriptors,
+)
 from adaptivehealth.simulation import (
     BATCH_COLUMNS,
+    assign_actions,
+    draw_rewards,
+    sample_context,
+    simulate_batch,
     EvaluationBatch,
     ExperimentIncompleteError,
     NumericalFitError,
@@ -564,3 +575,145 @@ def test_building_batches_writes_nothing(config, tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     validate_split_pair(_batch(config, "train"), _batch(config, "eval"))
     assert list(tmp_path.iterdir()) == []
+
+
+# --- T07: complete simulated batches (TEST-013/TEST-022 subsets, REQ-015) ------------
+
+
+def _simulate(config, role="train", scenario="balanced", n=N, b=1, exp="exp-t07"):
+    return simulate_batch(config, scenario, n, b, role, experiment_id=exp)
+
+
+def test_simulated_pair_is_typed_valid_and_independent(config, record_property):
+    train, evaluation = _simulate(config, "train"), _simulate(config, "eval")
+    assert type(train) is TrainingBatch and type(evaluation) is EvaluationBatch
+    validate_split_pair(train, evaluation)
+    for batch in (train, evaluation):
+        assert batch.context.shape == (N, 3) and batch.R.shape == (N,)
+        assert ((batch.R > 0) & (batch.R < 60)).all()
+        assert np.array_equal(batch.row_id, np.arange(N))
+        assert np.array_equal(batch.e_logged, np.full(N, 0.5))
+        assert set(np.unique(batch.A)) == {0, 1}
+        ones = int(batch.A.sum())
+        record_property(
+            "screen",
+            f"G1 sample {batch.split_id}: n={batch.n} A1={ones} A0={batch.n - ones} "
+            f"mean(R)={batch.R.mean():.6f} min(R)={batch.R.min():.6f} "
+            f"max(R)={batch.R.max():.6f} mean(C1)={batch.context[:, 0].mean():.6f} "
+            f"keys={[d.spawn_key for d in batch.seed_lineage]}",
+        )
+    for name in ("context", "A", "R"):
+        assert not np.array_equal(getattr(train, name), getattr(evaluation, name))
+
+
+@pytest.mark.parametrize("role", ["train", "eval"])
+def test_each_stage_uses_only_its_own_stream(config, role):
+    batch = _simulate(config, role, b=7)
+
+    def stream(stage):
+        return make_stream(config, "balanced", N, 7, role, stage)
+
+    context = sample_context(stream("context"), N)
+    assignment = assign_actions(stream("action"), context, "balanced")
+    rewards = draw_rewards(stream("reward"), context, assignment.actions)
+    assert np.array_equal(batch.context, context)
+    assert np.array_equal(batch.A, assignment.actions)
+    assert np.array_equal(batch.e1, assignment.e1)
+    assert np.array_equal(batch.R, rewards)
+
+
+def test_same_key_replays_and_different_keys_differ(level3_config, tmp_path):
+    first = _simulate(level3_config, "eval", "unequal", 1000, 3)
+    again = _simulate(level3_config, "eval", "unequal", 1000, 3)
+    for name in BATCH_COLUMNS:
+        assert np.array_equal(getattr(first, name), getattr(again, name))
+    assert first.descriptor() == again.descriptor()
+    neighbours = [
+        ("train", "unequal", 1000, 3),
+        ("eval", "balanced", 1000, 3),
+        ("eval", "unequal", 2000, 3),
+        ("eval", "unequal", 1000, 4),
+    ]
+    for args in neighbours:
+        other = _simulate(level3_config, *args)
+        assert not np.array_equal(first.R, other.R[: first.n]), args
+    raw = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
+    raw.update(level3_enabled=True, base_seed=1)
+    path = tmp_path / "seed1.json"
+    path.write_text(json.dumps(raw), encoding="utf-8")
+    reseeded = _simulate(load_config(path, mode="final"), "eval", "unequal", 1000, 3)
+    assert reseeded.base_seed == 1 and not np.array_equal(first.R, reseeded.R)
+
+
+def test_unequal_batch_has_observed_action_propensities(level3_config):
+    batch = _simulate(level3_config, scenario="unequal")
+    for c2, action, expected in ((0, 0, 0.8), (0, 1, 0.2), (1, 0, 0.2), (1, 1, 0.8)):
+        cell = (batch.context[:, 1] == c2) & (batch.A == action)
+        assert cell.any()
+        np.testing.assert_allclose(batch.e_logged[cell], expected, rtol=0, atol=1e-15)
+
+
+@pytest.mark.parametrize(
+    "args",
+    [
+        ("train", "unequal", N, 1),  # Level 3 not enabled
+        ("train", "balanced", 750, 1),
+        ("train", "balanced", N, 0),
+        ("train", "balanced", N, 1001),
+        ("test", "balanced", N, 1),
+    ],
+)
+def test_unplanned_splits_are_rejected_before_drawing(config, args):
+    with pytest.raises(ConfigError):
+        _simulate(config, *args)
+
+
+def test_smoke_config_only_simulates_planned_replications():
+    smoke = load_config(CONFIG_PATH, mode="smoke")
+    assert _simulate(smoke).n == N
+    with pytest.raises(ConfigError, match="replication_id"):
+        _simulate(smoke, b=2)
+
+
+@pytest.mark.parametrize("exp", ["", "   ", None, 3])
+def test_bad_experiment_id_is_rejected(config, exp):
+    with pytest.raises(SchemaError, match="experiment_id"):
+        _simulate(config, exp=exp)
+
+
+def test_failed_reward_draw_raises_with_context_and_no_redraw(config, monkeypatch):
+    calls = []
+
+    class BadBeta(np.random.Generator):
+        def beta(self, a, b, size=None):
+            calls.append(1)
+            return np.ones(np.shape(a))  # R = 60: outside the open support
+
+    original = StreamDescriptor.generator
+
+    def generator(self):
+        if self.stage != "reward":
+            return original(self)
+        return BadBeta(np.random.PCG64(0))
+
+    monkeypatch.setattr(StreamDescriptor, "generator", generator)
+    with pytest.raises(SchemaError, match="outside") as caught:
+        _simulate(config, "eval", b=5)
+    assert calls == [1]
+    assert caught.value.context["split_id"] == "design_v1:balanced:n0500:b0005:eval"
+
+
+def test_simulation_writes_nothing_and_keeps_global_rng(config, tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    np.random.seed(3)
+    state = np.random.get_state()
+    _simulate(config, "train", n=2000)
+    after = np.random.get_state()
+    assert np.array_equal(state[1], after[1]) and state[2:] == after[2:]
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_simulate_batch_surface():
+    assert hasattr(simulation, "simulate_batch")
+    for name in ("clip", "redraw", "resample", "normal"):
+        assert not any(name in attr.lower() for attr in dir(simulation)), name
