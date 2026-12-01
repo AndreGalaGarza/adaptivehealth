@@ -12,6 +12,12 @@ venv/
 .Ruserdata
 .Rproj.user/
 
+# Generated simulation outputs and bulk data (never committed by default)
+results/
+*.parquet
+*.npz
+*.h5
+
 # Environment variables and credentials
 .env
 .env.*
