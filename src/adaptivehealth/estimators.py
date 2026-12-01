@@ -358,3 +358,19 @@ def predict_counterfactual(model: FittedOLS, evaluation: Any) -> CounterfactualP
         fit_split_id=model.fit_split_id,
         evaluation_split_id=evaluation.split_id,
     )
+
+
+def estimate_ipw(eval: Any, target_actions: np.ndarray) -> float:
+    """Ordinary Horvitz–Thompson mean over all evaluation rows."""
+    require_evaluation_batch(eval)
+    # Revalidate the aligned inputs at the estimator boundary before division.
+    eval._check_arrays()
+    eval._check_values()
+    eval._check_propensities()
+    _require_context_and_actions(eval.context, target_actions)
+    with np.errstate(over="ignore", invalid="ignore", divide="ignore"):
+        scores = (eval.A == target_actions) * eval.R / eval.e_logged
+        value = float(np.mean(scores))
+    if not np.isfinite(scores).all() or not np.isfinite(value):
+        raise NumericalFitError("nonfinite IPW score or estimate")
+    return value

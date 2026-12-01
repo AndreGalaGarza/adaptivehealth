@@ -443,3 +443,71 @@ def test_t11_no_clipping(config, model_type):
     result = predict_counterfactual(model, _train(config, _columns(), role="eval"))
     np.testing.assert_array_equal(result.m_hat_by_action, np.tile([-10., 80.], (N, 1)))
     assert result.out_of_range_count == 2 * N
+
+
+@pytest.fixture
+def ipw_unequal(tmp_path):
+    raw = json.loads(CONFIG_PATH.read_text())
+    raw["level3_enabled"] = True
+    path = tmp_path / "level3.json"
+    path.write_text(json.dumps(raw))
+    cfg = load_config(path, mode="final")
+    c = _columns()
+    c["context"][:, 1] = np.tile([0., 0., 1., 1.], N // 4)
+    c["A"] = np.tile(np.array([0, 1, 0, 1], dtype=np.int8), N // 4)
+    c["e1"] = np.where(c["context"][:, 1] == 1, .8, .2)
+    c["e_logged"] = np.where(c["A"] == 1, c["e1"], 1 - c["e1"])
+    c["R"] = np.tile([10., 20., 30., 40.], N // 4)
+    return make_batch(cfg, experiment_id="ipw-fixture", scenario="unequal", n=N,
+                      replication_id=1, role="eval", columns=c)
+
+
+def test_t12_hand_unequal_and_hajek(ipw_unequal):
+    from adaptivehealth.estimators import estimate_ipw
+    target = np.tile(np.array([0, 1, 1, 0], dtype=np.int8), N // 4)
+    # Four cells: weights [1.25, 5, 0, 0], scores [12.5, 100, 0, 0].
+    assert estimate_ipw(ipw_unequal, target) == 28.125
+    assert 112.5 / 6.25 == 18.0  # Hájek differs from 112.5 / 4.
+    assert estimate_ipw(ipw_unequal, 1 - ipw_unequal.A) == 0.0
+    assert estimate_ipw(ipw_unequal, ipw_unequal.A) == pytest.approx(78.125)
+
+
+def test_t12_balanced_and_unclipped(config, ipw_unequal):
+    from adaptivehealth.estimators import estimate_ipw
+    balanced = _train(config, _columns(), role="eval")
+    assert estimate_ipw(balanced, balanced.A) == pytest.approx(2 * balanced.R.mean())
+    high = dataclasses.replace(ipw_unequal, R=np.full(N, 59.0))
+    target = np.tile(np.array([1, 1, 0, 0], dtype=np.int8), N // 4)
+    assert estimate_ipw(high, target) == 147.5
+
+
+@pytest.mark.parametrize("bad", [0., -1., 1.01, np.nan, .5])
+def test_t12_invalid_propensity_rejected_before_division(ipw_unequal, bad):
+    from adaptivehealth.estimators import estimate_ipw
+    from adaptivehealth.simulation import PositivityError
+    # Bypass frozen storage solely to exercise the estimator boundary adversarially.
+    corrupted = dataclasses.replace(ipw_unequal)
+    values = corrupted.e_logged.copy()
+    values[0] = bad
+    object.__setattr__(corrupted, "e_logged", values)
+    with pytest.raises(PositivityError):
+        estimate_ipw(corrupted, corrupted.A)
+
+
+@pytest.mark.parametrize("target", [np.zeros(N - 1, dtype=np.int8), np.full(N, 2, dtype=np.int8), np.zeros(N)])
+def test_t12_invalid_target_rejected(ipw_unequal, target):
+    from adaptivehealth.estimators import estimate_ipw
+    with pytest.raises(SchemaError):
+        estimate_ipw(ipw_unequal, target)
+
+
+def test_t12_nan_reward_and_train_rejected(config, ipw_unequal):
+    from adaptivehealth.estimators import estimate_ipw
+    corrupted = dataclasses.replace(ipw_unequal)
+    values = corrupted.R.copy()
+    values[0] = np.nan
+    object.__setattr__(corrupted, "R", values)
+    with pytest.raises(SchemaError):
+        estimate_ipw(corrupted, corrupted.A)
+    with pytest.raises(ProvenanceError):
+        estimate_ipw(_train(config, _columns()), ipw_unequal.A)
