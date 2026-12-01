@@ -28,6 +28,7 @@ import numpy as np
 from adaptivehealth.config import StreamDescriptor
 from adaptivehealth.simulation import (
     DESIGN_VERSION,
+    EvaluationBatch,
     NumericalFitError,
     ProvenanceError,
     SchemaError,
@@ -360,7 +361,7 @@ def predict_counterfactual(model: FittedOLS, evaluation: Any) -> CounterfactualP
     )
 
 
-def estimate_ipw(eval: Any, target_actions: np.ndarray) -> float:
+def estimate_ipw(eval: EvaluationBatch, target_actions: np.ndarray) -> float:
     """Ordinary Horvitz–Thompson mean over all evaluation rows."""
     require_evaluation_batch(eval)
     # Revalidate the aligned inputs at the estimator boundary before division.
@@ -373,4 +374,34 @@ def estimate_ipw(eval: Any, target_actions: np.ndarray) -> float:
         value = float(np.mean(scores))
     if not np.isfinite(scores).all() or not np.isfinite(value):
         raise NumericalFitError("nonfinite IPW score or estimate")
+    return value
+
+
+def estimate_dr(eval: EvaluationBatch, target_actions: np.ndarray, model: FittedOLS,
+                m_hat_by_action: np.ndarray) -> float:
+    """Held-out DR mean using the two action predictions from this fitted model."""
+    require_evaluation_batch(eval)
+    eval._check_arrays()
+    eval._check_values()
+    eval._check_propensities()
+    _require_context_and_actions(eval.context, target_actions)
+    if type(model) is not FittedOLS:
+        raise ProvenanceError("DR requires a fitted OLS model")
+    if (type(m_hat_by_action) is not np.ndarray
+        or m_hat_by_action.shape != (eval.n, 2)
+        or m_hat_by_action.dtype != np.float64
+        or not np.isfinite(m_hat_by_action).all()):
+        raise SchemaError("DR predictions must be finite float64 with shape (n, 2)")
+    # Verify provenance and that supplied predictions came from this model and rows.
+    expected = predict_counterfactual(model, eval).m_hat_by_action
+    if not np.array_equal(m_hat_by_action, expected):
+        raise ProvenanceError("DR predictions do not match model and evaluation rows")
+    rows = np.arange(eval.n)
+    with np.errstate(over="ignore", invalid="ignore", divide="ignore"):
+        scores = (m_hat_by_action[rows, target_actions]
+                  + (eval.A == target_actions) / eval.e_logged
+                  * (eval.R - m_hat_by_action[rows, eval.A]))
+        value = float(np.mean(scores))
+    if not np.isfinite(scores).all() or not np.isfinite(value):
+        raise NumericalFitError("nonfinite DR score or estimate")
     return value

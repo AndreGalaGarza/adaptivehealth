@@ -511,3 +511,80 @@ def test_t12_nan_reward_and_train_rejected(config, ipw_unequal):
         estimate_ipw(corrupted, corrupted.A)
     with pytest.raises(ProvenanceError):
         estimate_ipw(_train(config, _columns()), ipw_unequal.A)
+
+
+def _t13_model_for_unequal(tmp_path, model_type):
+    raw = json.loads(CONFIG_PATH.read_text())
+    raw['level3_enabled'] = True
+    path = tmp_path / 'dr-config.json'
+    path.write_text(json.dumps(raw))
+    cfg = load_config(path, mode='final')
+    train = simulate_batch(cfg, 'unequal', N, 1, 'train', experiment_id='ipw-fixture')
+    return fit_ols(train, model_type)
+
+
+@pytest.mark.parametrize('model_type', MODEL_TYPES)
+def test_t13_hand_scores_and_out_of_range(ipw_unequal, tmp_path, model_type):
+    from adaptivehealth.estimators import estimate_dr, predict_counterfactual
+    model = _t13_model_for_unequal(tmp_path, model_type)
+    beta = np.zeros(model.p)
+    beta[0], beta[2], beta[4] = 8, 12, 4
+    model = dataclasses.replace(model, coefficients=beta)
+    context = ipw_unequal.context.copy()
+    context[:, 0] = 0
+    context[:, 2] = 0
+    evaluation = dataclasses.replace(ipw_unequal, context=context)
+    pred = predict_counterfactual(model, evaluation).m_hat_by_action
+    target = np.tile(np.array([0, 1, 1, 0], dtype=np.int8), N // 4)
+    # m0=[8,8,20,20], m1=[12,12,24,24]; e=[.8,.2,.2,.8].
+    # Scores [8+1.25*(10-8), 12+5*(20-12), 24, 20].
+    assert estimators.estimate_ipw(evaluation, target) == pytest.approx(28.125)
+    assert estimate_dr(evaluation, target, model, pred) == pytest.approx(26.625)
+    # Independent second target: IPW [0, 0, 150, 50]; DR [12, 8, 70, 44].
+    target2 = 1 - target
+    assert estimators.estimate_ipw(evaluation, target2) == pytest.approx(50.)
+    assert estimate_dr(evaluation, target2, model, pred) == pytest.approx(33.5)
+    beta[0], beta[2], beta[4] = -100, 0, 0
+    model = dataclasses.replace(model, coefficients=beta)
+    pred = predict_counterfactual(model, evaluation).m_hat_by_action
+    # All mismatches leave the unmodified prediction -100.
+    assert estimate_dr(evaluation, 1 - evaluation.A, model, pred) == -100
+
+
+@pytest.mark.parametrize('model_type', MODEL_TYPES)
+def test_t13_fitted_policies_and_rejections(config, model_type):
+    from adaptivehealth.estimators import estimate_dr, predict_counterfactual
+    from adaptivehealth.policies import POLICY_IDS, policy_actions
+    train = simulate_batch(config, 'balanced', N, 1, 'train', experiment_id='dr-test')
+    evaluation = simulate_batch(config, 'balanced', N, 1, 'eval', experiment_id='dr-test')
+    model = fit_ols(train, model_type)
+    pred = predict_counterfactual(model, evaluation).m_hat_by_action
+    rows = np.arange(N)
+    for policy in POLICY_IDS:
+        target = policy_actions(policy, evaluation.context)
+        expected = np.mean(pred[rows, target] + (evaluation.A == target) / evaluation.e_logged *
+                           (evaluation.R - pred[rows, evaluation.A]))
+        assert estimate_dr(evaluation, target, model, pred) == pytest.approx(expected)
+        changed = dataclasses.replace(evaluation, R=60 - evaluation.R)
+        assert estimate_dr(changed, target, model, pred) - expected == pytest.approx(
+            np.mean((evaluation.A == target) / evaluation.e_logged * (changed.R - evaluation.R)))
+        assert estimators.estimate_ipw(changed, target) - estimators.estimate_ipw(evaluation, target) == pytest.approx(
+            np.mean((evaluation.A == target) / evaluation.e_logged * (changed.R - evaluation.R)))
+    target = policy_actions('never', evaluation.context)
+    for bad in (pred[:-1], np.full_like(pred, np.nan), pred + 1):
+        with pytest.raises((SchemaError, ProvenanceError)):
+            estimate_dr(evaluation, target, model, bad)
+    with pytest.raises(ProvenanceError):
+        estimate_dr(evaluation, target, object(), pred)
+    other = simulate_batch(config, 'balanced', N, 2, 'eval', experiment_id='dr-test')
+    with pytest.raises(ProvenanceError):
+        estimate_dr(other, target, model, pred)
+    with pytest.raises(SchemaError):
+        estimate_dr(evaluation, np.full(N, 2, dtype=np.int8), model, pred)
+    damaged = dataclasses.replace(evaluation)
+    invalid = damaged.e_logged.copy()
+    invalid[0] = 0
+    object.__setattr__(damaged, 'e_logged', invalid)
+    from adaptivehealth.simulation import PositivityError
+    with pytest.raises(PositivityError):
+        estimate_dr(damaged, target, model, pred)
