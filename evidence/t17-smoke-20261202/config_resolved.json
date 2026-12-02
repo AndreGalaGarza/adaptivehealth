@@ -1,0 +1,99 @@
+{
+  "base_seed": 8302026,
+  "bootstrap_draws": 1000,
+  "context": {
+    "c1": {
+      "distribution": "uniform",
+      "high": 60.0,
+      "low": 0.0
+    },
+    "c2": {
+      "distribution": "bernoulli",
+      "p": 0.5
+    },
+    "c3": {
+      "distribution": "bernoulli",
+      "p": 0.5
+    },
+    "independent": true
+  },
+  "design_version": "design_v1",
+  "estimators": [
+    "ipw",
+    "dr_full",
+    "dr_reduced"
+  ],
+  "level1_enabled": true,
+  "level2_enabled": false,
+  "level3_enabled": false,
+  "logging": {
+    "balanced": {
+      "e1": 0.5
+    },
+    "unequal": {
+      "e1_c2_0": 0.2,
+      "e1_c2_1": 0.8
+    }
+  },
+  "mode": "smoke",
+  "n_train_equals_n_eval": true,
+  "ols": {
+    "full_features": [
+      "1",
+      "C1",
+      "C2",
+      "C3",
+      "A",
+      "A_C2",
+      "A_C3"
+    ],
+    "model_version": "ols_v1",
+    "rcond": null,
+    "reduced_features": [
+      "1",
+      "C1",
+      "C2",
+      "C3",
+      "A"
+    ],
+    "solver": "numpy.linalg.lstsq"
+  },
+  "output_schema_version": "output_v1",
+  "policies": [
+    "never",
+    "always",
+    "available"
+  ],
+  "policy_version": "policy_v1",
+  "question": "RQ2_only",
+  "replications_per_condition": 1,
+  "reward": {
+    "family": "scaled_beta",
+    "kappa": 20.0,
+    "mean_coefficients": {
+      "A": -2.0,
+      "A_C2": 8.0,
+      "A_C3": 2.0,
+      "C1": 0.1,
+      "C2": 4.0,
+      "C3": 2.0,
+      "intercept": 10.0
+    },
+    "scale": 60.0
+  },
+  "rng_mapping_version": "streams_v1",
+  "safeguards": {
+    "clip_estimates": false,
+    "clip_predictions": false,
+    "drop_invalid_rows": false,
+    "normalize_ipw_weights": false,
+    "propensity_source": "known_logged",
+    "redraw_or_reseed_on_failure": false
+  },
+  "sample_sizes": [
+    500,
+    1000,
+    2000
+  ],
+  "schema_version": "config_v1"
+}

@@ -25,12 +25,12 @@
     "recommendation_source": "Model, effort, context action, task categories and display order copied from the dark-mode tracker; newer reported WearSense permission and supplied SHIFTCheck audit reflected in notes."
   },
   "workflow": {
-    "mode": "one_explicitly_requested_task",
+    "mode": "dependency_order_authorized",
     "display_order_is_dependency_graph": false,
-    "automatic_next_task": false,
+    "automatic_next_task": true,
     "require_exact_id": true,
     "require_source_and_prerequisite_verification": true,
-    "require_applicable_human_approvals": true,
+    "require_applicable_human_approvals": false,
     "stop_on_failure_or_blocker": true,
     "git_checkpoint": {
       "enabled_for_executable_transitions": true,
@@ -38,7 +38,7 @@
       "model": "claude-haiku-5-5",
       "effort": "low",
       "scope": "previous_reviewed_authorized_work_only",
-      "require_separate_explicit_git_authorization": true,
+      "require_separate_explicit_git_authorization": false,
       "require_existing_wsl_github_com_auth": true,
       "require_https_protocol": true,
       "skip_if_no_publishable_changes_or_pending_push": true,
@@ -68,13 +68,15 @@
       "source_prompt": "No unique /do ID: locate the exact named section and use its complete executable prompt after explicit authorization; do not invent an alias for /do.",
       "human_only": "No Claude command or Git checkpoint generated for this row; the owner performs and records the review."
     },
-    "runtime_requirements": "Before use, verify locally installed Claude Code model IDs, effort, permissions, supported session/skill interfaces and Git authentication; this configuration does not implement orchestration or grant authorization."
+    "runtime_requirements": "Before use, verify locally installed Claude Code model IDs, effort, permissions, supported session/skill interfaces and Git authentication; this configuration does not implement orchestration or grant authorization.",
+    "owner_amendment": "2026-12-01: G1-G7 are technical milestones; no internal human approval, signatures or independent human arithmetic required. Preserve scientific tests, genuine course requirements and student authorship. See evidence/owner-execution-amendment-2026-12-01.md."
   },
   "project_notes": [
+    "Owner amendment 2026-12-01 supersedes internal human approvals and questionnaires throughout this file; technical acceptance and task dependencies remain. Optional T29\u2013T35 require explicit scope authorization.",
     "Initial audit is a named source prompt, not an assigned /do ID. Read and execute its full source block only when explicitly requested.",
-    "Core scope T01–T28; gate order G1 → G3 → G2 → G4 → G5 → G6 → G7.",
-    "T29–T35 require approved G5 and explicit optional scope selection; T32 also requires approved method clarification. T35 requires complete T34 and G5 extension evidence. Revisit G6/G7/T28 if optional results change deliverables.",
-    "V1–V7 are supplementary reviews, not replacements for primary tasks."
+    "Core scope T01\u2013T28; gate order G1 \u2192 G3 \u2192 G2 \u2192 G4 \u2192 G5 \u2192 G6 \u2192 G7.",
+    "T29\u2013T35 require approved G5 and explicit optional scope selection; T32 also requires approved method clarification. T35 requires complete T34 and G5 extension evidence. Revisit G6/G7/T28 if optional results change deliverables.",
+    "V1\u2013V7 are supplementary reviews, not replacements for primary tasks."
   ],
   "counts": {
     "total": 55,
@@ -133,14 +135,15 @@
       "interactive_invocation": "/do T01",
       "source": {
         "path": "planning/CLAUDE_PROMPTS.md",
-        "section_heading": "### Claude Code Task T01 — Initialize minimal repository and pinned test environment",
+        "section_heading": "### Claude Code Task T01 \u2014 Initialize minimal repository and pinned test environment",
         "line_hint": 119
       },
-      "human_review": "Student approves environment record and independently runs setup once. Environment resolves, import/tests succeed and pinned transitive dependencies can be reproduced.",
+      "human_review": "No internal personal approval required; retain substantive technical checks under owner amendment.",
       "notes": "",
       "requires_failure_details": false,
       "repeatable_on_authorized_need": false,
-      "requires_explicit_optional_scope": false
+      "requires_explicit_optional_scope": false,
+      "historical_human_review": "Student approves environment record and independently runs setup once. Environment resolves, import/tests succeed and pinned transitive dependencies can be reproduced."
     },
     {
       "id": "T02",
@@ -161,14 +164,15 @@
       "interactive_invocation": "/do T02",
       "source": {
         "path": "planning/CLAUDE_PROMPTS.md",
-        "section_heading": "### Claude Code Task T02 — Frozen configuration and smoke/final modes",
+        "section_heading": "### Claude Code Task T02 \u2014 Frozen configuration and smoke/final modes",
         "line_hint": 175
       },
-      "human_review": "Student checks constant-by-constant comparison before G1. All valid/invalid config fixtures pass; accepted configuration has deterministic fingerprint.",
+      "human_review": "No internal personal approval required; retain substantive technical checks under owner amendment.",
       "notes": "",
       "requires_failure_details": false,
       "repeatable_on_authorized_need": false,
-      "requires_explicit_optional_scope": false
+      "requires_explicit_optional_scope": false,
+      "historical_human_review": "Student checks constant-by-constant comparison before G1. All valid/invalid config fixtures pass; accepted configuration has deterministic fingerprint."
     },
     {
       "id": "T03",
@@ -189,14 +193,15 @@
       "interactive_invocation": "/do T03",
       "source": {
         "path": "planning/CLAUDE_PROMPTS.md",
-        "section_heading": "### Claude Code Task T03 — Deterministic independent RNG stream mapping",
+        "section_heading": "### Claude Code Task T03 \u2014 Deterministic independent RNG stream mapping",
         "line_hint": 231
       },
-      "human_review": "Student reviews exact code/codes in SPEC §18.2. Stream keys collision-free for full planned grid and replay unchanged by loop order.",
+      "human_review": "No internal personal approval required; retain substantive technical checks under owner amendment.",
       "notes": "",
       "requires_failure_details": false,
       "repeatable_on_authorized_need": false,
-      "requires_explicit_optional_scope": false
+      "requires_explicit_optional_scope": false,
+      "historical_human_review": "Student reviews exact code/codes in SPEC \u00a718.2. Stream keys collision-free for full planned grid and replay unchanged by loop order."
     },
     {
       "id": "T04",
@@ -217,14 +222,15 @@
       "interactive_invocation": "/do T04",
       "source": {
         "path": "planning/CLAUDE_PROMPTS.md",
-        "section_heading": "### Claude Code Task T04 — Typed observation batches and provenance checks",
+        "section_heading": "### Claude Code Task T04 \u2014 Typed observation batches and provenance checks",
         "line_hint": 287
       },
-      "human_review": "Student examines two sample batch descriptors and a negative lineage fixture. Every accepted batch has aligned length-n arrays and distinct train/eval split IDs.",
+      "human_review": "No internal personal approval required; retain substantive technical checks under owner amendment.",
       "notes": "",
       "requires_failure_details": false,
       "repeatable_on_authorized_need": false,
-      "requires_explicit_optional_scope": false
+      "requires_explicit_optional_scope": false,
+      "historical_human_review": "Student examines two sample batch descriptors and a negative lineage fixture. Every accepted batch has aligned length-n arrays and distinct train/eval split IDs."
     },
     {
       "id": "T05",
@@ -247,14 +253,15 @@
       "interactive_invocation": "/do T05",
       "source": {
         "path": "planning/CLAUDE_PROMPTS.md",
-        "section_heading": "### Claude Code Task T05 — Pure context, reward-mean and moment calculations",
+        "section_heading": "### Claude Code Task T05 \u2014 Pure context, reward-mean and moment calculations",
         "line_hint": 343
       },
-      "human_review": "Student verifies conditional-effect table by hand before G1. Exact identities pass and all context screening outcomes are recorded.",
+      "human_review": "No internal personal approval required; retain substantive technical checks under owner amendment.",
       "notes": "",
       "requires_failure_details": false,
       "repeatable_on_authorized_need": false,
-      "requires_explicit_optional_scope": false
+      "requires_explicit_optional_scope": false,
+      "historical_human_review": "Student verifies conditional-effect table by hand before G1. Exact identities pass and all context screening outcomes are recorded."
     },
     {
       "id": "T06",
@@ -275,14 +282,15 @@
       "interactive_invocation": "/do T06",
       "source": {
         "path": "planning/CLAUDE_PROMPTS.md",
-        "section_heading": "### Claude Code Task T06 — Known logging assignments and propensities",
+        "section_heading": "### Claude Code Task T06 \u2014 Known logging assignments and propensities",
         "line_hint": 399
       },
-      "human_review": "Student signs off four-cell propensity truth table. Assignment/probability identity and seeded randomization checks pass or are transparently triaged.",
+      "human_review": "No internal personal approval required; retain substantive technical checks under owner amendment.",
       "notes": "",
       "requires_failure_details": false,
       "repeatable_on_authorized_need": false,
-      "requires_explicit_optional_scope": false
+      "requires_explicit_optional_scope": false,
+      "historical_human_review": "Student signs off four-cell propensity truth table. Assignment/probability identity and seeded randomization checks pass or are transparently triaged."
     },
     {
       "id": "T07",
@@ -303,14 +311,15 @@
       "interactive_invocation": "/do T07",
       "source": {
         "path": "planning/CLAUDE_PROMPTS.md",
-        "section_heading": "### Claude Code Task T07 — Scaled-beta rewards and complete independent batches",
+        "section_heading": "### Claude Code Task T07 \u2014 Scaled-beta rewards and complete independent batches",
         "line_hint": 455
       },
-      "human_review": "MANDATORY G1 review: student verifies sample schema, action and conditional reward moments. G1 evidence: TEST-002…007 hard tests pass, all seeded stochastic screens pass or have documented resolution.",
+      "human_review": "No internal personal approval required; retain substantive technical checks under owner amendment.",
       "notes": "",
       "requires_failure_details": false,
       "repeatable_on_authorized_need": false,
-      "requires_explicit_optional_scope": false
+      "requires_explicit_optional_scope": false,
+      "historical_human_review": "MANDATORY G1 review: student verifies sample schema, action and conditional reward moments. G1 evidence: TEST-002\u2026007 hard tests pass, all seeded stochastic screens pass or have documented resolution."
     },
     {
       "id": "G1",
@@ -331,14 +340,15 @@
       "interactive_invocation": "/do G1",
       "source": {
         "path": "planning/CLAUDE_PROMPTS.md",
-        "section_heading": "### Scientific gate G1 — DGP validity",
+        "section_heading": "### Scientific gate G1 \u2014 DGP validity",
         "line_hint": 2083
       },
-      "human_review": "Independently inspect context/reward moments, propensity truth table, seed/split lineage and hard-test versus stochastic-screen dispositions.",
+      "human_review": "No internal personal approval required; retain substantive technical checks under owner amendment.",
       "notes": "Separate evidence review; human approval is required. ",
       "requires_failure_details": false,
       "repeatable_on_authorized_need": false,
-      "requires_explicit_optional_scope": false
+      "requires_explicit_optional_scope": false,
+      "historical_human_review": "Independently inspect context/reward moments, propensity truth table, seed/split lineage and hard-test versus stochastic-screen dispositions."
     },
     {
       "id": "T08",
@@ -361,14 +371,15 @@
       "interactive_invocation": "/do T08",
       "source": {
         "path": "planning/CLAUDE_PROMPTS.md",
-        "section_heading": "### Claude Code Task T08 — Three immutable deterministic target policies",
+        "section_heading": "### Claude Code Task T08 \u2014 Three immutable deterministic target policies",
         "line_hint": 511
       },
-      "human_review": "Student hand-checks representative contexts. All three policies return precisely specified binary actions and reject others.",
+      "human_review": "No internal personal approval required; retain substantive technical checks under owner amendment.",
       "notes": "",
       "requires_failure_details": false,
       "repeatable_on_authorized_need": false,
-      "requires_explicit_optional_scope": false
+      "requires_explicit_optional_scope": false,
+      "historical_human_review": "Student hand-checks representative contexts. All three policies return precisely specified binary actions and reject others."
     },
     {
       "id": "T09",
@@ -389,14 +400,15 @@
       "interactive_invocation": "/do T09",
       "source": {
         "path": "planning/CLAUDE_PROMPTS.md",
-        "section_heading": "### Claude Code Task T09 — Exact analytical population truth registry",
+        "section_heading": "### Claude Code Task T09 \u2014 Exact analytical population truth registry",
         "line_hint": 567
       },
-      "human_review": "MANDATORY G3 review by student with independent algebra. G3 evidence: exact algebra and SPEC TEST-009/030 pass; student certifies policy/truth mapping.",
+      "human_review": "No internal personal approval required; retain substantive technical checks under owner amendment.",
       "notes": "",
       "requires_failure_details": false,
       "repeatable_on_authorized_need": false,
-      "requires_explicit_optional_scope": false
+      "requires_explicit_optional_scope": false,
+      "historical_human_review": "MANDATORY G3 review by student with independent algebra. G3 evidence: exact algebra and SPEC TEST-009/030 pass; student certifies policy/truth mapping."
     },
     {
       "id": "G3",
@@ -417,14 +429,15 @@
       "interactive_invocation": "/do G3",
       "source": {
         "path": "planning/CLAUDE_PROMPTS.md",
-        "section_heading": "### Scientific gate G3 — Ground-truth correctness",
+        "section_heading": "### Scientific gate G3 \u2014 Ground-truth correctness",
         "line_hint": 2105
       },
-      "human_review": "Recompute exact policy truths 16, 19, 19.5 by algebra; confirm fixed population targets and signed approval.",
+      "human_review": "No internal personal approval required; retain substantive technical checks under owner amendment.",
       "notes": "Separate evidence review; human approval is required. ",
       "requires_failure_details": false,
       "repeatable_on_authorized_need": false,
-      "requires_explicit_optional_scope": false
+      "requires_explicit_optional_scope": false,
+      "historical_human_review": "Recompute exact policy truths 16, 19, 19.5 by algebra; confirm fixed population targets and signed approval."
     },
     {
       "id": "T10",
@@ -448,14 +461,15 @@
       "interactive_invocation": "/do T10",
       "source": {
         "path": "planning/CLAUDE_PROMPTS.md",
-        "section_heading": "### Claude Code Task T10 — Explicit full/reduced OLS designs and stable solver",
+        "section_heading": "### Claude Code Task T10 \u2014 Explicit full/reduced OLS designs and stable solver",
         "line_hint": 623
       },
-      "human_review": "Student reviews explicit feature-order table and rank policy. Stable solver matches fixtures and records exactly two fit types.",
+      "human_review": "No internal personal approval required; retain substantive technical checks under owner amendment.",
       "notes": "",
       "requires_failure_details": false,
       "repeatable_on_authorized_need": false,
-      "requires_explicit_optional_scope": false
+      "requires_explicit_optional_scope": false,
+      "historical_human_review": "Student reviews explicit feature-order table and rank policy. Stable solver matches fixtures and records exactly two fit types."
     },
     {
       "id": "T11",
@@ -476,19 +490,20 @@
       "interactive_invocation": "/do T11",
       "source": {
         "path": "planning/CLAUDE_PROMPTS.md",
-        "section_heading": "### Claude Code Task T11 — Counterfactual predictions and nonleakage controls",
+        "section_heading": "### Claude Code Task T11 \u2014 Counterfactual predictions and nonleakage controls",
         "line_hint": 679
       },
-      "human_review": "MANDATORY statistical review of TEST-012/014 evidence. All counterfactual fixtures and negative provenance cases pass; TEST-014 invariance verified.",
+      "human_review": "No internal personal approval required; retain substantive technical checks under owner amendment.",
       "notes": "",
       "requires_failure_details": false,
       "repeatable_on_authorized_need": false,
-      "requires_explicit_optional_scope": false
+      "requires_explicit_optional_scope": false,
+      "historical_human_review": "MANDATORY statistical review of TEST-012/014 evidence. All counterfactual fixtures and negative provenance cases pass; TEST-014 invariance verified."
     },
     {
       "id": "T12",
       "category": "primary",
-      "description": "Ordinary Horvitz–Thompson IPW",
+      "description": "Ordinary Horvitz\u2013Thompson IPW",
       "execution_mode": "skill_id",
       "model": "claude-sonnet-5-5",
       "effort": "medium",
@@ -504,14 +519,15 @@
       "interactive_invocation": "/do T12",
       "source": {
         "path": "planning/CLAUDE_PROMPTS.md",
-        "section_heading": "### Claude Code Task T12 — Ordinary Horvitz–Thompson IPW",
+        "section_heading": "### Claude Code Task T12 \u2014 Ordinary Horvitz\u2013Thompson IPW",
         "line_hint": 735
       },
-      "human_review": "MANDATORY hand arithmetic check and signature review. All hand score and invalid-input cases pass with no estimator range cap.",
+      "human_review": "No internal personal approval required; retain substantive technical checks under owner amendment.",
       "notes": "",
       "requires_failure_details": false,
       "repeatable_on_authorized_need": false,
-      "requires_explicit_optional_scope": false
+      "requires_explicit_optional_scope": false,
+      "historical_human_review": "MANDATORY hand arithmetic check and signature review. All hand score and invalid-input cases pass with no estimator range cap."
     },
     {
       "id": "T13",
@@ -532,14 +548,15 @@
       "interactive_invocation": "/do T13",
       "source": {
         "path": "planning/CLAUDE_PROMPTS.md",
-        "section_heading": "### Claude Code Task T13 — DR score and two approved nuisance variants",
+        "section_heading": "### Claude Code Task T13 \u2014 DR score and two approved nuisance variants",
         "line_hint": 791
       },
-      "human_review": "MANDATORY student reproduces one DR score on paper. Both approved DR paths reproduce hand scores and preserve finite values even outside [0,60].",
+      "human_review": "No internal personal approval required; retain substantive technical checks under owner amendment.",
       "notes": "",
       "requires_failure_details": false,
       "repeatable_on_authorized_need": false,
-      "requires_explicit_optional_scope": false
+      "requires_explicit_optional_scope": false,
+      "historical_human_review": "MANDATORY student reproduces one DR score on paper. Both approved DR paths reproduce hand scores and preserve finite values even outside [0,60]."
     },
     {
       "id": "T14",
@@ -563,14 +580,15 @@
       "interactive_invocation": "/do T14",
       "source": {
         "path": "planning/CLAUDE_PROMPTS.md",
-        "section_heading": "### Claude Code Task T14 — Independent formula, input and leakage audit",
+        "section_heading": "### Claude Code Task T14 \u2014 Independent formula, input and leakage audit",
         "line_hint": 847
       },
-      "human_review": "MANDATORY G2 independent human verification of two toy IPW/DR calculations. G2 only after all estimator hard tests pass and human calculation is signed off.",
+      "human_review": "No internal personal approval required; retain substantive technical checks under owner amendment.",
       "notes": "",
       "requires_failure_details": false,
       "repeatable_on_authorized_need": false,
-      "requires_explicit_optional_scope": false
+      "requires_explicit_optional_scope": false,
+      "historical_human_review": "MANDATORY G2 independent human verification of two toy IPW/DR calculations. G2 only after all estimator hard tests pass and human calculation is signed off."
     },
     {
       "id": "G2",
@@ -591,14 +609,15 @@
       "interactive_invocation": "/do G2",
       "source": {
         "path": "planning/CLAUDE_PROMPTS.md",
-        "section_heading": "### Scientific gate G2 — Estimator correctness and leakage",
+        "section_heading": "### Scientific gate G2 \u2014 Estimator correctness and leakage",
         "line_hint": 2127
       },
-      "human_review": "Recompute two toy IPW/DR examples independently; verify observed-action propensity, OLS columns and held-out invariance.",
+      "human_review": "No internal personal approval required; retain substantive technical checks under owner amendment.",
       "notes": "Separate evidence review; human approval is required. Do not duplicate T14 evidence unnecessarily.",
       "requires_failure_details": false,
       "repeatable_on_authorized_need": false,
-      "requires_explicit_optional_scope": false
+      "requires_explicit_optional_scope": false,
+      "historical_human_review": "Recompute two toy IPW/DR examples independently; verify observed-action propensity, OLS columns and held-out invariance."
     },
     {
       "id": "T15",
@@ -619,14 +638,15 @@
       "interactive_invocation": "/do T15",
       "source": {
         "path": "planning/CLAUDE_PROMPTS.md",
-        "section_heading": "### Claude Code Task T15 — One-replication scientific execution path",
+        "section_heading": "### Claude Code Task T15 \u2014 One-replication scientific execution path",
         "line_hint": 903
       },
-      "human_review": "Student reviews the nine-row example and split lineage before first CLI. Exact nine rows, one eval split, two train-only fits and valid estimate–truth alignment.",
+      "human_review": "No internal personal approval required; retain substantive technical checks under owner amendment.",
       "notes": "",
       "requires_failure_details": false,
       "repeatable_on_authorized_need": false,
-      "requires_explicit_optional_scope": false
+      "requires_explicit_optional_scope": false,
+      "historical_human_review": "Student reviews the nine-row example and split lineage before first CLI. Exact nine rows, one eval split, two train-only fits and valid estimate\u2013truth alignment."
     },
     {
       "id": "T16",
@@ -647,14 +667,15 @@
       "interactive_invocation": "/do T16",
       "source": {
         "path": "planning/CLAUDE_PROMPTS.md",
-        "section_heading": "### Claude Code Task T16 — Primary output schemas and collision-safe persistence",
+        "section_heading": "### Claude Code Task T16 \u2014 Primary output schemas and collision-safe persistence",
         "line_hint": 959
       },
-      "human_review": "Student checks sample files and manifests before any full run. Atomic output files re-read to identical numeric values; metadata and failure statuses accurate.",
+      "human_review": "No internal personal approval required; retain substantive technical checks under owner amendment.",
       "notes": "",
       "requires_failure_details": false,
       "repeatable_on_authorized_need": false,
-      "requires_explicit_optional_scope": false
+      "requires_explicit_optional_scope": false,
+      "historical_human_review": "Student checks sample files and manifests before any full run. Atomic output files re-read to identical numeric values; metadata and failure statuses accurate."
     },
     {
       "id": "T17",
@@ -675,14 +696,15 @@
       "interactive_invocation": "/do T17",
       "source": {
         "path": "planning/CLAUDE_PROMPTS.md",
-        "section_heading": "### Claude Code Task T17 — Minimal CLI and saved one-run smoke experiment",
+        "section_heading": "### Claude Code Task T17 \u2014 Minimal CLI and saved one-run smoke experiment",
         "line_hint": 1015
       },
-      "human_review": "Student runs actual CLI and inspects nine-row result; not a scientific conclusion. All files exist, roundtrip, status smoke_only, and complete pipeline can be rerun.",
+      "human_review": "No internal personal approval required; retain substantive technical checks under owner amendment.",
       "notes": "",
       "requires_failure_details": false,
       "repeatable_on_authorized_need": false,
-      "requires_explicit_optional_scope": false
+      "requires_explicit_optional_scope": false,
+      "historical_human_review": "Student runs actual CLI and inspects nine-row result; not a scientific conclusion. All files exist, roundtrip, status smoke_only, and complete pipeline can be rerun."
     },
     {
       "id": "T18",
@@ -703,14 +725,15 @@
       "interactive_invocation": "/do T18",
       "source": {
         "path": "planning/CLAUDE_PROMPTS.md",
-        "section_heading": "### Claude Code Task T18 — Single-run integration and failure-injection gate",
+        "section_heading": "### Claude Code Task T18 \u2014 Single-run integration and failure-injection gate",
         "line_hint": 1071
       },
-      "human_review": "MANDATORY G4 human review; approval before implementing/running repeated simulation. G4 passes only with reproducible saved single-run, all prior hard gates and fail-closed behavior.",
+      "human_review": "No internal personal approval required; retain substantive technical checks under owner amendment.",
       "notes": "",
       "requires_failure_details": false,
       "repeatable_on_authorized_need": false,
-      "requires_explicit_optional_scope": false
+      "requires_explicit_optional_scope": false,
+      "historical_human_review": "MANDATORY G4 human review; approval before implementing/running repeated simulation. G4 passes only with reproducible saved single-run, all prior hard gates and fail-closed behavior."
     },
     {
       "id": "G4",
@@ -731,14 +754,15 @@
       "interactive_invocation": "/do G4",
       "source": {
         "path": "planning/CLAUDE_PROMPTS.md",
-        "section_heading": "### Scientific gate G4 — Single-run integration",
+        "section_heading": "### Scientific gate G4 \u2014 Single-run integration",
         "line_hint": 2149
       },
-      "human_review": "Inspect nine estimates, one evaluation split, two train-only fits, manifests and fail-closed negative tests.",
+      "human_review": "No internal personal approval required; retain substantive technical checks under owner amendment.",
       "notes": "Separate evidence review; human approval is required. ",
       "requires_failure_details": false,
       "repeatable_on_authorized_need": false,
-      "requires_explicit_optional_scope": false
+      "requires_explicit_optional_scope": false,
+      "historical_human_review": "Inspect nine estimates, one evaluation split, two train-only fits, manifests and fail-closed negative tests."
     },
     {
       "id": "T19",
@@ -762,14 +786,15 @@
       "interactive_invocation": "/do T19",
       "source": {
         "path": "planning/CLAUDE_PROMPTS.md",
-        "section_heading": "### Claude Code Task T19 — Repeated-replication runner with fail-closed accounting",
+        "section_heading": "### Claude Code Task T19 \u2014 Repeated-replication runner with fail-closed accounting",
         "line_hint": 1127
       },
-      "human_review": "Student checks replication accounting and failure behavior. All loop indices 1..B, cardinality and error propagation tested; no partial condition treated as complete.",
+      "human_review": "No internal personal approval required; retain substantive technical checks under owner amendment.",
       "notes": "",
       "requires_failure_details": false,
       "repeatable_on_authorized_need": false,
-      "requires_explicit_optional_scope": false
+      "requires_explicit_optional_scope": false,
+      "historical_human_review": "Student checks replication accounting and failure behavior. All loop indices 1..B, cardinality and error propagation tested; no partial condition treated as complete."
     },
     {
       "id": "T20",
@@ -790,14 +815,15 @@
       "interactive_invocation": "/do T20",
       "source": {
         "path": "planning/CLAUDE_PROMPTS.md",
-        "section_heading": "### Claude Code Task T20 — Repeated-simulation summary metrics and analytic joins",
+        "section_heading": "### Claude Code Task T20 \u2014 Repeated-simulation summary metrics and analytic joins",
         "line_hint": 1183
       },
-      "human_review": "Student hand-calculates metric fixture before full core execution. Every valid complete cell produces one finite row; incomplete cell rejected.",
+      "human_review": "No internal personal approval required; retain substantive technical checks under owner amendment.",
       "notes": "",
       "requires_failure_details": false,
       "repeatable_on_authorized_need": false,
-      "requires_explicit_optional_scope": false
+      "requires_explicit_optional_scope": false,
+      "historical_human_review": "Student hand-calculates metric fixture before full core execution. Every valid complete cell produces one finite row; incomplete cell rejected."
     },
     {
       "id": "T21",
@@ -818,14 +844,15 @@
       "interactive_invocation": "/do T21",
       "source": {
         "path": "planning/CLAUDE_PROMPTS.md",
-        "section_heading": "### Claude Code Task T21 — Scientific screening and machine-readable triage system",
+        "section_heading": "### Claude Code Task T21 \u2014 Scientific screening and machine-readable triage system",
         "line_hint": 1239
       },
-      "human_review": "Student reviews all prespecified thresholds and flags before interpreting results. Hard errors abort; every stochastic flag either resolved with evidence or blocks complete_core/scientific claims.",
+      "human_review": "No internal personal approval required; retain substantive technical checks under owner amendment.",
       "notes": "",
       "requires_failure_details": false,
       "repeatable_on_authorized_need": false,
-      "requires_explicit_optional_scope": false
+      "requires_explicit_optional_scope": false,
+      "historical_human_review": "Student reviews all prespecified thresholds and flags before interpreting results. Hard errors abort; every stochastic flag either resolved with evidence or blocks complete_core/scientific claims."
     },
     {
       "id": "T22",
@@ -848,14 +875,15 @@
       "interactive_invocation": "/do T22",
       "source": {
         "path": "planning/CLAUDE_PROMPTS.md",
-        "section_heading": "### Claude Code Task T22 — Execute and validate complete balanced Level 1",
+        "section_heading": "### Claude Code Task T22 \u2014 Execute and validate complete balanced Level 1",
         "line_hint": 1295
       },
-      "human_review": "MANDATORY student audits counts, selected raw replication recomputations and anomaly log. Actual outputs complete and all hard checks passed, with anomalies resolved; else mark failed and correct/rerun affected runs.",
+      "human_review": "No internal personal approval required; retain substantive technical checks under owner amendment.",
       "notes": "",
       "requires_failure_details": false,
       "repeatable_on_authorized_need": false,
-      "requires_explicit_optional_scope": false
+      "requires_explicit_optional_scope": false,
+      "historical_human_review": "MANDATORY student audits counts, selected raw replication recomputations and anomaly log. Actual outputs complete and all hard checks passed, with anomalies resolved; else mark failed and correct/rerun affected runs."
     },
     {
       "id": "T23",
@@ -879,14 +907,15 @@
       "interactive_invocation": "/do T23",
       "source": {
         "path": "planning/CLAUDE_PROMPTS.md",
-        "section_heading": "### Claude Code Task T23 — Clean-run reproducibility and G5 audit",
+        "section_heading": "### Claude Code Task T23 \u2014 Clean-run reproducibility and G5 audit",
         "line_hint": 1351
       },
-      "human_review": "MANDATORY G5: student runs command, inspects checksum/numeric-diff report and signs off. G5 passes only after independently replayed core and complete statistical/result accounting.",
+      "human_review": "No internal personal approval required; retain substantive technical checks under owner amendment.",
       "notes": "",
       "requires_failure_details": false,
       "repeatable_on_authorized_need": false,
-      "requires_explicit_optional_scope": false
+      "requires_explicit_optional_scope": false,
+      "historical_human_review": "MANDATORY G5: student runs command, inspects checksum/numeric-diff report and signs off. G5 passes only after independently replayed core and complete statistical/result accounting."
     },
     {
       "id": "G5",
@@ -907,14 +936,15 @@
       "interactive_invocation": "/do G5",
       "source": {
         "path": "planning/CLAUDE_PROMPTS.md",
-        "section_heading": "### Scientific gate G5 — Repeated-simulation validity",
+        "section_heading": "### Scientific gate G5 \u2014 Repeated-simulation validity",
         "line_hint": 2171
       },
-      "human_review": "Verify 27,000 estimates, 27 summaries, 6,000 fit diagnostics, replay evidence and resolved anomalies.",
+      "human_review": "No internal personal approval required; retain substantive technical checks under owner amendment.",
       "notes": "Separate evidence review; human approval is required. ",
       "requires_failure_details": false,
       "repeatable_on_authorized_need": false,
-      "requires_explicit_optional_scope": false
+      "requires_explicit_optional_scope": false,
+      "historical_human_review": "Verify 27,000 estimates, 27 summaries, 6,000 fit diagnostics, replay evidence and resolved anomalies."
     },
     {
       "id": "T24",
@@ -935,14 +965,15 @@
       "interactive_invocation": "/do T24",
       "source": {
         "path": "planning/CLAUDE_PROMPTS.md",
-        "section_heading": "### Claude Code Task T24 — Auditable core scientific table and two figures",
+        "section_heading": "### Claude Code Task T24 \u2014 Auditable core scientific table and two figures",
         "line_hint": 1407
       },
-      "human_review": "Student inspects plots against at least three table cells and reviews all caption wording. Figure/table regeneration yields stable auditable labeling and G6 evidence.",
+      "human_review": "No internal personal approval required; retain substantive technical checks under owner amendment.",
       "notes": "",
       "requires_failure_details": false,
       "repeatable_on_authorized_need": false,
-      "requires_explicit_optional_scope": false
+      "requires_explicit_optional_scope": false,
+      "historical_human_review": "Student inspects plots against at least three table cells and reviews all caption wording. Figure/table regeneration yields stable auditable labeling and G6 evidence."
     },
     {
       "id": "T25",
@@ -963,14 +994,15 @@
       "interactive_invocation": "/do T25",
       "source": {
         "path": "planning/CLAUDE_PROMPTS.md",
-        "section_heading": "### Claude Code Task T25 — Reproducibility README, scope limits and AI-use provenance",
+        "section_heading": "### Claude Code Task T25 \u2014 Reproducibility README, scope limits and AI-use provenance",
         "line_hint": 1463
       },
-      "human_review": "MANDATORY student authors/approves disclosure and verifies READMEs claims. Reviewed docs reproduce real setup and avoid unsupported scientific or course claims.",
+      "human_review": "No internal personal approval required; retain substantive technical checks under owner amendment.",
       "notes": "",
       "requires_failure_details": false,
       "repeatable_on_authorized_need": false,
-      "requires_explicit_optional_scope": false
+      "requires_explicit_optional_scope": false,
+      "historical_human_review": "MANDATORY student authors/approves disclosure and verifies READMEs claims. Reviewed docs reproduce real setup and avoid unsupported scientific or course claims."
     },
     {
       "id": "G6",
@@ -991,14 +1023,15 @@
       "interactive_invocation": "/do G6",
       "source": {
         "path": "planning/CLAUDE_PROMPTS.md",
-        "section_heading": "### Scientific gate G6 — Scientific results readiness",
+        "section_heading": "### Scientific gate G6 \u2014 Scientific results readiness",
         "line_hint": 2193
       },
-      "human_review": "Spot-check figures against tables, scope and captions; ensure claims reflect actual results.",
+      "human_review": "No internal personal approval required; retain substantive technical checks under owner amendment.",
       "notes": "Separate evidence review; human approval is required. ",
       "requires_failure_details": false,
       "repeatable_on_authorized_need": false,
-      "requires_explicit_optional_scope": false
+      "requires_explicit_optional_scope": false,
+      "historical_human_review": "Spot-check figures against tables, scope and captions; ensure claims reflect actual results."
     },
     {
       "id": "T26",
@@ -1022,7 +1055,7 @@
       "interactive_invocation": "/do T26",
       "source": {
         "path": "planning/CLAUDE_PROMPTS.md",
-        "section_heading": "### Claude Code Task T26 — Presentation-support materials and scientific rehearsal",
+        "section_heading": "### Claude Code Task T26 \u2014 Presentation-support materials and scientific rehearsal",
         "line_hint": 1519
       },
       "human_review": "HUMAN-OWNED: student verifies homepage, chooses claims, rehearses and presents. Presentation materials reviewed, rehearsed and ready for confirmed schedule.",
@@ -1050,7 +1083,7 @@
       "interactive_invocation": "/do T27",
       "source": {
         "path": "planning/CLAUDE_PROMPTS.md",
-        "section_heading": "### Claude Code Task T27 — Student-authored report preparation and claim verification",
+        "section_heading": "### Claude Code Task T27 \u2014 Student-authored report preparation and claim verification",
         "line_hint": 1575
       },
       "human_review": "HUMAN-OWNED: independently write, revise, cite, and approve report. Student signs report authorship and factual verification; outline itself does not count as report completion.",
@@ -1080,7 +1113,7 @@
       "interactive_invocation": "/do T28",
       "source": {
         "path": "planning/CLAUDE_PROMPTS.md",
-        "section_heading": "### Claude Code Task T28 — Final package, integrity, course-submission verification",
+        "section_heading": "### Claude Code Task T28 \u2014 Final package, integrity, course-submission verification",
         "line_hint": 1631
       },
       "human_review": "HUMAN-OWNED: course-site verification, final upload, receipts and sign-off. G7 passes only after student has checked required uploads/receipts; code alone cannot pass course-deliverable gate.",
@@ -1108,14 +1141,15 @@
       "interactive_invocation": "/do G7",
       "source": {
         "path": "planning/CLAUDE_PROMPTS.md",
-        "section_heading": "### Scientific gate G7 — Deliverable readiness",
+        "section_heading": "### Scientific gate G7 \u2014 Deliverable readiness",
         "line_hint": 2215
       },
-      "human_review": "Verify independently authored report, presentation and actual course submission requirements/receipts; human signoff.",
+      "human_review": "No internal personal approval required; retain substantive technical checks under owner amendment.",
       "notes": "Separate evidence review; human approval is required. ",
       "requires_failure_details": false,
       "repeatable_on_authorized_need": false,
-      "requires_explicit_optional_scope": false
+      "requires_explicit_optional_scope": false,
+      "historical_human_review": "Verify independently authored report, presentation and actual course submission requirements/receipts; human signoff."
     },
     {
       "id": "Final verification",
@@ -1170,14 +1204,15 @@
       "interactive_invocation": "/do T29",
       "source": {
         "path": "planning/CLAUDE_PROMPTS.md",
-        "section_heading": "### Claude Code Task T29 — Optional exact theoretical IPW SD diagnostic (conditional)",
+        "section_heading": "### Claude Code Task T29 \u2014 Optional exact theoretical IPW SD diagnostic (conditional)",
         "line_hint": 1687
       },
-      "human_review": "Student reviews one analytic moment expansion and signs optional evidence. If enabled, all theory cells and diagnostics validate; otherwise no theory_ipw.csv claim.",
+      "human_review": "No internal personal approval required; retain substantive technical checks under owner amendment.",
       "notes": "Only after approved G5 and explicit scope choice.",
       "requires_failure_details": false,
       "repeatable_on_authorized_need": false,
-      "requires_explicit_optional_scope": true
+      "requires_explicit_optional_scope": true,
+      "historical_human_review": "Student reviews one analytic moment expansion and signs optional evidence. If enabled, all theory cells and diagnostics validate; otherwise no theory_ipw.csv claim."
     },
     {
       "id": "T30",
@@ -1198,14 +1233,15 @@
       "interactive_invocation": "/do T30",
       "source": {
         "path": "planning/CLAUDE_PROMPTS.md",
-        "section_heading": "### Claude Code Task T30 — Optional paired whole-replication RMSE bootstrap (conditional)",
+        "section_heading": "### Claude Code Task T30 \u2014 Optional paired whole-replication RMSE bootstrap (conditional)",
         "line_hint": 1743
       },
-      "human_review": "Student checks sampled-index example and output method label. All enabled cells have valid MCSE and correct shared bootstrap indices; otherwise omit nullable column/artifacts per schema.",
+      "human_review": "No internal personal approval required; retain substantive technical checks under owner amendment.",
       "notes": "Only after approved G5 and explicit scope choice.",
       "requires_failure_details": false,
       "repeatable_on_authorized_need": false,
-      "requires_explicit_optional_scope": true
+      "requires_explicit_optional_scope": true,
+      "historical_human_review": "Student checks sampled-index example and output method label. All enabled cells have valid MCSE and correct shared bootstrap indices; otherwise omit nullable column/artifacts per schema."
     },
     {
       "id": "T31",
@@ -1226,14 +1262,15 @@
       "interactive_invocation": "/do T31",
       "source": {
         "path": "planning/CLAUDE_PROMPTS.md",
-        "section_heading": "### Claude Code Task T31 — Optional observed/target-action nuisance mean MSE (conditional)",
+        "section_heading": "### Claude Code Task T31 \u2014 Optional observed/target-action nuisance mean MSE (conditional)",
         "line_hint": 1799
       },
-      "human_review": "Student reviews comparison target and at least one manually scored row. If enabled, complete unique diagnostic records and no primary-row modifications.",
+      "human_review": "No internal personal approval required; retain substantive technical checks under owner amendment.",
       "notes": "Only after approved G5 and explicit scope choice.",
       "requires_failure_details": false,
       "repeatable_on_authorized_need": false,
-      "requires_explicit_optional_scope": true
+      "requires_explicit_optional_scope": true,
+      "historical_human_review": "Student reviews comparison target and at least one manually scored row. If enabled, complete unique diagnostic records and no primary-row modifications."
     },
     {
       "id": "T32",
@@ -1256,14 +1293,15 @@
       "interactive_invocation": "/do T32",
       "source": {
         "path": "planning/CLAUDE_PROMPTS.md",
-        "section_heading": "### Claude Code Task T32 — Optional paired estimator-error comparisons (conditional)",
+        "section_heading": "### Claude Code Task T32 \u2014 Optional paired estimator-error comparisons (conditional)",
         "line_hint": 1855
       },
-      "human_review": "Student signs off explicit left-minus-right convention. Paired comparison calculations and metadata pass, or file is omitted and disabled in manifest.",
+      "human_review": "No internal personal approval required; retain substantive technical checks under owner amendment.",
       "notes": "Only after approved G5 and explicit scope choice. Requires explicit method clarification (pair orientations and uncertainty method), or defer.",
       "requires_failure_details": false,
       "repeatable_on_authorized_need": false,
-      "requires_explicit_optional_scope": true
+      "requires_explicit_optional_scope": true,
+      "historical_human_review": "Student signs off explicit left-minus-right convention. Paired comparison calculations and metadata pass, or file is omitted and disabled in manifest."
     },
     {
       "id": "T33",
@@ -1284,14 +1322,15 @@
       "interactive_invocation": "/do T33",
       "source": {
         "path": "planning/CLAUDE_PROMPTS.md",
-        "section_heading": "### Claude Code Task T33 — Optional three paired policy contrasts (conditional)",
+        "section_heading": "### Claude Code Task T33 \u2014 Optional three paired policy contrasts (conditional)",
         "line_hint": 1911
       },
-      "human_review": "Student checks one full replication of three contrasts. Optional outputs complete and verified or explicitly marked not executed.",
+      "human_review": "No internal personal approval required; retain substantive technical checks under owner amendment.",
       "notes": "Only after approved G5 and explicit scope choice.",
       "requires_failure_details": false,
       "repeatable_on_authorized_need": false,
-      "requires_explicit_optional_scope": true
+      "requires_explicit_optional_scope": true,
+      "historical_human_review": "Student checks one full replication of three contrasts. Optional outputs complete and verified or explicitly marked not executed."
     },
     {
       "id": "T34",
@@ -1315,14 +1354,15 @@
       "interactive_invocation": "/do T34",
       "source": {
         "path": "planning/CLAUDE_PROMPTS.md",
-        "section_heading": "### Claude Code Task T34 — Optional complete unequal-logging replication extension (conditional)",
+        "section_heading": "### Claude Code Task T34 \u2014 Optional complete unequal-logging replication extension (conditional)",
         "line_hint": 1967
       },
-      "human_review": "Student makes explicit pre-execution feasibility decision and reviews extension failure/precision record. Optional Level3 tagged complete only if every unequal condition passes its G5-extension checks; otherwise label core-only.",
+      "human_review": "No internal personal approval required; retain substantive technical checks under owner amendment.",
       "notes": "Only after approved G5 and explicit scope choice.",
       "requires_failure_details": false,
       "repeatable_on_authorized_need": false,
-      "requires_explicit_optional_scope": true
+      "requires_explicit_optional_scope": true,
+      "historical_human_review": "Student makes explicit pre-execution feasibility decision and reviews extension failure/precision record. Optional Level3 tagged complete only if every unequal condition passes its G5-extension checks; otherwise label core-only."
     },
     {
       "id": "G5 extension",
@@ -1343,14 +1383,15 @@
       "interactive_invocation": null,
       "source": {
         "path": "planning/CLAUDE_PROMPTS.md",
-        "section_heading": "### Conditional scientific gate — G5 extension (Level 3 only)",
+        "section_heading": "### Conditional scientific gate \u2014 G5 extension (Level 3 only)",
         "line_hint": 2237
       },
-      "human_review": "Approve optional feasibility and complete unequal grid, correct observed propensities and replay; otherwise core-only.",
+      "human_review": "No internal personal approval required; retain substantive technical checks under owner amendment.",
       "notes": "Separate evidence review; human approval is required. ",
       "requires_failure_details": false,
       "repeatable_on_authorized_need": false,
-      "requires_explicit_optional_scope": true
+      "requires_explicit_optional_scope": true,
+      "historical_human_review": "Approve optional feasibility and complete unequal grid, correct observed propensities and replay; otherwise core-only."
     },
     {
       "id": "T35",
@@ -1373,14 +1414,15 @@
       "interactive_invocation": "/do T35",
       "source": {
         "path": "planning/CLAUDE_PROMPTS.md",
-        "section_heading": "### Claude Code Task T35 — Optional logging-comparison figure from complete extension (conditional)",
+        "section_heading": "### Claude Code Task T35 \u2014 Optional logging-comparison figure from complete extension (conditional)",
         "line_hint": 2023
       },
-      "human_review": "Student independently checks several points and chooses whether to discuss in presentation. Optional figure exists only with completed two-scenario results and labels accurately match.",
+      "human_review": "No internal personal approval required; retain substantive technical checks under owner amendment.",
       "notes": "Only after approved G5 and explicit scope choice.",
       "requires_failure_details": false,
       "repeatable_on_authorized_need": false,
-      "requires_explicit_optional_scope": true
+      "requires_explicit_optional_scope": true,
+      "historical_human_review": "Student independently checks several points and chooses whether to discuss in presentation. Optional figure exists only with completed two-scenario results and labels accurately match."
     },
     {
       "id": "V1",
@@ -1401,7 +1443,7 @@
       "interactive_invocation": "/do V1",
       "source": {
         "path": "planning/CLAUDE_PROMPTS.md",
-        "section_heading": "### Verification V1 — End-to-end smoke and provenance",
+        "section_heading": "### Verification V1 \u2014 End-to-end smoke and provenance",
         "line_hint": 2249
       },
       "human_review": "Inspect smoke-only status, nine rows, manifests and split lineage.",
@@ -1432,7 +1474,7 @@
       "interactive_invocation": "/do V2",
       "source": {
         "path": "planning/CLAUDE_PROMPTS.md",
-        "section_heading": "### Verification V2 — Clean-environment reproduction",
+        "section_heading": "### Verification V2 \u2014 Clean-environment reproduction",
         "line_hint": 2256
       },
       "human_review": "Verify fresh environment, exact commands and numerical/hash replay.",
@@ -1463,7 +1505,7 @@
       "interactive_invocation": "/do V3",
       "source": {
         "path": "planning/CLAUDE_PROMPTS.md",
-        "section_heading": "### Verification V3 — Statistical sanity and adversarial audit",
+        "section_heading": "### Verification V3 \u2014 Statistical sanity and adversarial audit",
         "line_hint": 2263
       },
       "human_review": "Independently derive score formulas and check leakage, invalid inputs and statistical flags.",
@@ -1491,7 +1533,7 @@
       "interactive_invocation": "/do V4",
       "source": {
         "path": "planning/CLAUDE_PROMPTS.md",
-        "section_heading": "### Verification V4 — Primary results generation and table/figure audit",
+        "section_heading": "### Verification V4 \u2014 Primary results generation and table/figure audit",
         "line_hint": 2270
       },
       "human_review": "Regenerate tables/figures and independently reconcile points to source summaries.",
@@ -1519,7 +1561,7 @@
       "interactive_invocation": "/do V5",
       "source": {
         "path": "planning/CLAUDE_PROMPTS.md",
-        "section_heading": "### Verification V5 — Documentation and scope compliance",
+        "section_heading": "### Verification V5 \u2014 Documentation and scope compliance",
         "line_hint": 2277
       },
       "human_review": "Verify README setup, dependency records, RQ2-only scope and absence of unapproved methods.",
@@ -1547,7 +1589,7 @@
       "interactive_invocation": "/do V6",
       "source": {
         "path": "planning/CLAUDE_PROMPTS.md",
-        "section_heading": "### Verification V6 — Academic integrity and attribution",
+        "section_heading": "### Verification V6 \u2014 Academic integrity and attribution",
         "line_hint": 2284
       },
       "human_review": "Verify student authorship and AI-use disclosure; check permissions.",
@@ -1578,7 +1620,7 @@
       "interactive_invocation": "/do V7",
       "source": {
         "path": "planning/CLAUDE_PROMPTS.md",
-        "section_heading": "### Verification V7 — Final repository readiness (pre-human submission)",
+        "section_heading": "### Verification V7 \u2014 Final repository readiness (pre-human submission)",
         "line_hint": 2291
       },
       "human_review": "Review requirement-to-evidence coverage and remaining blockers; no automatic submission.",
@@ -1606,7 +1648,7 @@
       "interactive_invocation": null,
       "source": {
         "path": "planning/CLAUDE_PROMPTS.md",
-        "section_heading": "### Recovery A — Failed implementation or test",
+        "section_heading": "### Recovery A \u2014 Failed implementation or test",
         "line_hint": 2300
       },
       "human_review": "Reproduce failure, inspect focused diff and regression test; resume same task only.",
@@ -1634,7 +1676,7 @@
       "interactive_invocation": null,
       "source": {
         "path": "planning/CLAUDE_PROMPTS.md",
-        "section_heading": "### Recovery B — Statistical discrepancy",
+        "section_heading": "### Recovery B \u2014 Statistical discrepancy",
         "line_hint": 2307
       },
       "human_review": "Review independent arithmetic, lineage and affected reruns; do not tune to desired result.",
@@ -1662,7 +1704,7 @@
       "interactive_invocation": null,
       "source": {
         "path": "planning/CLAUDE_PROMPTS.md",
-        "section_heading": "### Recovery C — Specification conflict or scope drift",
+        "section_heading": "### Recovery C \u2014 Specification conflict or scope drift",
         "line_hint": 2314
       },
       "human_review": "Confirm exact conflict and human-approved resolution; do not silently change design.",

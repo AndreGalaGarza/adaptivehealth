@@ -1,0 +1,96 @@
+{
+  "base_seed": 8302026,
+  "config_sha256": "ea63200558fde61622b1354f1761775f7f8b611e513eea64718473f0d59e9857",
+  "configured_levels": [
+    "level1"
+  ],
+  "counts": {
+    "estimates": 9,
+    "estimates_expected": 27,
+    "estimates_planned": 9,
+    "fit_diagnostics": 2,
+    "fit_diagnostics_expected": 6,
+    "fit_diagnostics_planned": 2,
+    "replications_expected": 3,
+    "replications_planned": 1,
+    "replications_present": 1,
+    "summaries": 0,
+    "truths": 3
+  },
+  "created_utc": "2026-12-02T04:37:09Z",
+  "design_version": "design_v1",
+  "environment": {
+    "blas": {
+      "name": "scipy-openblas",
+      "version": "0.3.27"
+    },
+    "packages": {
+      "matplotlib": "3.9.2",
+      "numpy": "2.1.3",
+      "pandas": "2.2.3",
+      "pytest": "8.3.4"
+    },
+    "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "python": "3.11.9"
+  },
+  "experiment_id": "t17-smoke-20261202",
+  "files": {
+    "config_resolved.json": {
+      "bytes": 1794,
+      "sha256": "0e7fc0778953de9b5530bfc74956e15fdefb121f6a78a4205c05c0692a47ab10"
+    },
+    "diagnostics/fit_diagnostics.csv": {
+      "bytes": 542,
+      "sha256": "24af75d8ab6fdfca003263b294958d563e9983eb4ddca8483c1c7a5951457f7b"
+    },
+    "diagnostics/validation.json": {
+      "bytes": 307,
+      "sha256": "fee6cb90401bd7757e8e2b650444eb86d46e0bf62daa08dfc2e6b9c5a578127c"
+    },
+    "estimates.csv": {
+      "bytes": 1728,
+      "sha256": "8bce9f8e48483eab2ff48d14995b0c44043bd6d6721b6cd927149ae940bf8776"
+    },
+    "truths.csv": {
+      "bytes": 231,
+      "sha256": "fcd39530b563bb5f25fadf7eb5611a8cf1f667ca7b1871b9676e6b3a1f4912fe"
+    }
+  },
+  "git": {
+    "dirty": true,
+    "revision": "762fadf2a0f6d4f2c4a65036bac844401a4620b1"
+  },
+  "mode": "smoke",
+  "note": "smoke_only: pipeline check; not a core result and not evidence about estimator performance",
+  "run_identity_sha256": "57759f10d69a3d294a80664683667f9ca29998b6e1b8e76d921bf4b8ee6af313",
+  "run_status": "smoke_only",
+  "schema_version": "output_v1",
+  "seed_lineage": {
+    "base_seed": 8302026,
+    "bit_generator": "PCG64",
+    "namespace": 100,
+    "rng_mapping_version": "streams_v1",
+    "role_codes": {
+      "eval": 1,
+      "train": 0
+    },
+    "scenario_codes": {
+      "balanced": 0,
+      "unequal": 1
+    },
+    "spawn_key_layout": [
+      "namespace",
+      "scenario_code",
+      "n",
+      "b",
+      "role_code",
+      "stage_code"
+    ],
+    "stage_codes": {
+      "action": 1,
+      "context": 0,
+      "reward": 2
+    }
+  },
+  "validation_status": "incomplete"
+}

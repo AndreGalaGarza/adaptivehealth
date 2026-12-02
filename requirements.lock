@@ -1,0 +1,20 @@
+# Fully resolved environment for AdaptiveHealth (T01).
+# Generated from `python -m pip freeze` in the project .venv (CPython 3.11.9).
+# Exact version pins; no hashes. All 16 pins reproduced in a fresh venv.
+# Verified November 30, 2026; see README.md Environment record.
+contourpy==1.3.3
+cycler==0.12.1
+fonttools==4.69.1
+iniconfig==2.3.1
+kiwisolver==1.5.1
+matplotlib==3.9.2
+numpy==2.1.3
+packaging==26.4
+pandas==2.2.3
+pillow==13.0.0
+pluggy==1.7.0
+pyparsing==3.3.3
+pytest==8.3.4
+python-dateutil==4.0.0
+pytz==2026.6
+tzdata==2026.6
