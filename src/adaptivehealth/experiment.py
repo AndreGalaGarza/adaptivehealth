@@ -359,13 +359,24 @@ def _check_replication_identity(
     expected = (experiment_id, config.design_version, scenario, n, n, b)
     if len(result.estimates) != ROWS_PER_REPLICATION or len(result.fit_diagnostics) != len(MODEL_TYPES):
         raise ExperimentIncompleteError(f"replication {(scenario, n, b)}: wrong row/fit count")
+    validate_estimate_rows(result.estimates)
+    expected_train = split_id(config, scenario, n, b, "train")
+    expected_eval = split_id(config, scenario, n, b, "eval")
+    if (result.train_split_id, result.evaluation_split_id) != (expected_train, expected_eval):
+        raise ProvenanceError(f"replication {(scenario, n, b)}: noncanonical split IDs")
+    if {d.model_type for d in result.fit_diagnostics} != set(MODEL_TYPES):
+        raise ExperimentIncompleteError(f"replication {(scenario, n, b)}: missing or duplicate fitted model")
     for r in result.estimates:
+        if r.evaluation_split_id != expected_eval:
+            raise ProvenanceError(f"replication {(scenario, n, b)}: estimate split mismatch")
         if r.key[:-2] != expected:
             raise ProvenanceError(f"replication {(scenario, n, b)}: estimate row has foreign key")
     for d in result.fit_diagnostics:
         got = (d.experiment_id, d.design_version, d.logging_scenario, d.n_train, d.n_eval, d.replication_id)
         if got != expected:
             raise ProvenanceError(f"replication {(scenario, n, b)}: fit diagnostic has foreign key")
+        if (d.fit_split_id, d.evaluation_split_id) != (expected_train, expected_eval):
+            raise ProvenanceError(f"replication {(scenario, n, b)}: fit split mismatch")
     ids = (result.train_split_id, result.evaluation_split_id)
     if ids[0] == ids[1] or any(i in seen_splits for i in ids):
         raise ProvenanceError(f"replication {(scenario, n, b)}: split ID reused (stream collision)")
