@@ -360,6 +360,8 @@ def _check_replication_identity(
     if len(result.estimates) != ROWS_PER_REPLICATION or len(result.fit_diagnostics) != len(MODEL_TYPES):
         raise ExperimentIncompleteError(f"replication {(scenario, n, b)}: wrong row/fit count")
     validate_estimate_rows(result.estimates)
+    if any(r.key[:-2] != expected for r in result.estimates):
+        raise ProvenanceError(f"replication {(scenario, n, b)}: estimate row has foreign key")
     expected_train = split_id(config, scenario, n, b, "train")
     expected_eval = split_id(config, scenario, n, b, "eval")
     if (result.train_split_id, result.evaluation_split_id) != (expected_train, expected_eval):
