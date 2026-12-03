@@ -124,6 +124,10 @@ def summarize_estimates(
     rows = list(estimates)
     if not rows:
         raise SchemaError("estimates: empty table")
+    if any(type(r) is not EstimateRecord for r in rows):
+        raise SchemaError("estimates: expected EstimateRecord rows")
+    if len({r.experiment_id for r in rows}) != 1:
+        raise SchemaError("estimates: mixed experiment IDs are not permitted")
 
     seen: set[tuple[Any, ...]] = set()
     errors: dict[tuple[Any, ...], dict[int, float]] = defaultdict(dict)
