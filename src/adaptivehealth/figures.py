@@ -48,27 +48,27 @@ def _cells(summaries: Sequence[Mapping[str, Any]]) -> dict[tuple[str, str, int],
 
 
 def _canvas(title: str, ylabel: str, footnote: str) -> tuple[Figure, list[Any]]:
-    figure = Figure(figsize=(12.0, 4.8), dpi=200)
+    figure = Figure(figsize=(12.0, 4.85), dpi=200)
     axes = list(figure.subplots(1, len(POLICY_IDS), sharey=True))
     for axis, policy in zip(axes, POLICY_IDS):
-        axis.set_title(POLICY_LABELS[policy], fontsize=12, color=INK)
-        axis.set_xlabel("n (training = evaluation)", fontsize=11, color=INK)
+        axis.set_title(POLICY_LABELS[policy], fontsize=15, color=INK)
+        axis.set_xlabel("n (training = evaluation)", fontsize=14, color=INK)
         axis.grid(axis="y", color=GRID, linewidth=0.8)
         axis.set_axisbelow(True)
-        axis.tick_params(labelsize=11, colors=MUTED, length=0)
+        axis.tick_params(labelsize=13, colors=MUTED, length=0)
         for side in ("top", "right", "left"):
             axis.spines[side].set_visible(False)
         axis.spines["bottom"].set_color(MUTED)
-    axes[0].set_ylabel(ylabel, fontsize=11, color=INK)
-    figure.suptitle(title, fontsize=14, color=INK, x=0.012, ha="left")
-    figure.text(0.012, 0.015, footnote, fontsize=9, color=MUTED, ha="left")
-    figure.subplots_adjust(left=0.065, right=0.99, top=0.80, bottom=0.21, wspace=0.08)
+    axes[0].set_ylabel(ylabel, fontsize=14, color=INK)
+    figure.suptitle(title, fontsize=16, color=INK, x=0.012, ha="left")
+    figure.text(0.012, 0.018, footnote, fontsize=11, color=MUTED, ha="left")
+    figure.subplots_adjust(left=0.08, right=0.99, top=0.79, bottom=0.23, wspace=0.08)
     return figure, axes
 
 
 def _legend(figure: Figure, axes: list[Any]) -> None:
     handles, labels = axes[0].get_legend_handles_labels()
-    figure.legend(handles, labels, loc="upper right", ncol=3, frameon=False, fontsize=11,
+    figure.legend(handles, labels, loc="upper right", ncol=3, frameon=False, fontsize=13,
                   bbox_to_anchor=(0.995, 1.005))
 
 
