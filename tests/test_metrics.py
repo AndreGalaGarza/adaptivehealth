@@ -325,3 +325,10 @@ def test_inconsistent_or_invalid_rows_rejected():
             run([bad] + rows[1:])
     with pytest.raises(SchemaError, match="expected EstimateRecord"):
         run([vars(r0)] + rows[1:])
+
+
+def test_mixed_experiment_ids_are_rejected():
+    first = make_rows(default_vectors(), exp='first')
+    second = make_rows(default_vectors(), exp='second')
+    with pytest.raises(SchemaError, match='mixed experiment IDs'):
+        run(first + second)
