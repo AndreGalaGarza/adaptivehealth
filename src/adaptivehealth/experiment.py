@@ -18,7 +18,7 @@ from typing import Any
 
 import numpy as np
 
-from adaptivehealth.config import ESTIMATOR_IDS, POLICY_IDS, ConfigError, ExperimentConfig
+from adaptivehealth.config import ESTIMATOR_IDS, POLICY_IDS, ConfigError, ExperimentConfig, split_id
 from adaptivehealth.estimators import (
     MODEL_TYPES,
     estimate_dr,
