@@ -291,3 +291,129 @@ def run_replication(
         train_split_id=train.split_id,
         evaluation_split_id=evaluation.split_id,
     )
+
+
+# ---------------------------------------------------------------------------
+# T19: repeated-replication runner (fail closed, no retries).
+# Note: the module docstring describes the T15 one-run path; ``run_experiment`` below
+# is the only outer replication loop. It adds no statistics, persistence or plotting.
+# ---------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class ExperimentRun:
+    """Outcome of :func:`run_experiment`.
+
+    ``estimates`` / ``fit_diagnostics`` hold only fully validated replications, in strict
+    ``(scenario, n, b)`` plan order. If ``failure`` is set the run stopped at that
+    replication: the collected rows are partial evidence only and ``complete`` is False.
+    """
+
+    experiment_id: str
+    planned_keys: tuple[tuple[str, int, int], ...]
+    completed_keys: tuple[tuple[str, int, int], ...]
+    estimates: tuple[EstimateRecord, ...]
+    fit_diagnostics: tuple[FitDiagnosticRecord, ...]
+    failure: ReplicationFailure | None
+
+    @property
+    def complete(self) -> bool:
+        """True only if every planned replication finished with exact row accounting."""
+        return (
+            self.failure is None
+            and self.completed_keys == self.planned_keys
+            and len(self.estimates) == ROWS_PER_REPLICATION * len(self.planned_keys)
+            and len(self.fit_diagnostics) == len(MODEL_TYPES) * len(self.planned_keys)
+        )
+
+    @property
+    def status(self) -> str:
+        """``"all_replications_completed"`` or ``"incomplete"``; never a manifest status."""
+        return "all_replications_completed" if self.complete else "incomplete"
+
+
+def plan_counts(config: ExperimentConfig) -> dict[str, Any]:
+    """Plan-only dry count (no simulation): replications, rows and fits per condition."""
+    per_condition: dict[tuple[str, int], int] = {}
+    for scenario, n, _ in config.iter_replications():
+        per_condition[(scenario, n)] = per_condition.get((scenario, n), 0) + 1
+    return {
+        "replications": sum(per_condition.values()),
+        "estimate_rows": ROWS_PER_REPLICATION * sum(per_condition.values()),
+        "fit_diagnostic_rows": len(MODEL_TYPES) * sum(per_condition.values()),
+        "estimate_rows_per_condition": {k: ROWS_PER_REPLICATION * v for k, v in per_condition.items()},
+        "fit_diagnostic_rows_per_condition": {k: len(MODEL_TYPES) * v for k, v in per_condition.items()},
+    }
+
+
+def _check_replication_identity(
+    result: ReplicationResult,
+    config: ExperimentConfig,
+    scenario: str,
+    n: int,
+    b: int,
+    experiment_id: str,
+    seen_splits: set[str],
+) -> None:
+    """Reject a result that does not belong to the requested key or reuses a split."""
+    expected = (experiment_id, config.design_version, scenario, n, n, b)
+    if len(result.estimates) != ROWS_PER_REPLICATION or len(result.fit_diagnostics) != len(MODEL_TYPES):
+        raise ExperimentIncompleteError(f"replication {(scenario, n, b)}: wrong row/fit count")
+    for r in result.estimates:
+        if r.key[:-2] != expected:
+            raise ProvenanceError(f"replication {(scenario, n, b)}: estimate row has foreign key")
+    for d in result.fit_diagnostics:
+        got = (d.experiment_id, d.design_version, d.logging_scenario, d.n_train, d.n_eval, d.replication_id)
+        if got != expected:
+            raise ProvenanceError(f"replication {(scenario, n, b)}: fit diagnostic has foreign key")
+    ids = (result.train_split_id, result.evaluation_split_id)
+    if ids[0] == ids[1] or any(i in seen_splits for i in ids):
+        raise ProvenanceError(f"replication {(scenario, n, b)}: split ID reused (stream collision)")
+    seen_splits.update(ids)
+
+
+def run_experiment(
+    config: ExperimentConfig, *, experiment_id: str, sink: Any = None
+) -> ExperimentRun:
+    """Run every planned ``(scenario, n, b)`` in strict plan order via :func:`run_replication`.
+
+    Each replication draws its own train/eval streams (SPEC §18.2 via ``simulate_batch``),
+    so conditions and replications are unpaired; policies/estimators share the evaluation
+    batch only within a replication. Raw batches are released after each replication.
+
+    Fail closed: the first exception of any kind is converted into a typed
+    :class:`ReplicationFailure` and the run stops. There is no retry, redraw, reseed or
+    skipping; later replications are not attempted and the run is never ``complete``.
+    ``sink``, if given, is called with ``(key, ReplicationResult)`` after each validated
+    replication (for streaming persistence); a sink error is also a failure.
+    ``KeyboardInterrupt``/``SystemExit`` are not caught.
+    """
+    planned = tuple(config.iter_replications())
+    estimates: list[EstimateRecord] = []
+    diagnostics: list[FitDiagnosticRecord] = []
+    completed: list[tuple[str, int, int]] = []
+    seen_splits: set[str] = set()
+    failure: ReplicationFailure | None = None
+    for scenario, n, b in planned:
+        try:
+            result = run_replication(config, scenario, n, b, experiment_id=experiment_id)
+            _check_replication_identity(result, config, scenario, n, b, experiment_id, seen_splits)
+            if sink is not None:
+                sink((scenario, n, b), result)
+        except Exception as error:  # noqa: BLE001 - typed, recorded, never swallowed
+            failure = record_failure(
+                error, config, experiment_id=experiment_id, scenario=scenario, n=n, replication_id=b
+            )
+            break
+        estimates.extend(result.estimates)
+        diagnostics.extend(result.fit_diagnostics)
+        completed.append((scenario, n, b))
+        del result
+    return ExperimentRun(
+        experiment_id=experiment_id,
+        planned_keys=planned,
+        completed_keys=tuple(completed),
+        estimates=tuple(estimates),
+        fit_diagnostics=tuple(diagnostics),
+        failure=failure,
+    )
