@@ -702,10 +702,13 @@ def test_second_run_into_saved_run_leaves_bytes_unchanged(tmp_path):
 
 
 @pytest.mark.parametrize("name", ["bad name", "-leading", "", "a" * 65, "semi;colon"])
-def test_invalid_experiment_id_rejected_before_anything(name, tmp_path, harness):
+def test_invalid_experiment_id_rejected_before_anything(name, tmp_path, harness, monkeypatch):
+    # An empty final component only exists for Path("."): tmp_path itself has a valid name
+    # and would be refused as a collision instead of an invalid ID.
+    monkeypatch.chdir(tmp_path)
     with pytest.raises(SchemaError):
-        execute_core(_config(), tmp_path / name if name else tmp_path, git_state=GIT)
-    assert harness.grid_calls == 0
+        execute_core(_config(), tmp_path / name if name else Path("."), git_state=GIT)
+    assert harness.grid_calls == 0 and not any(tmp_path.iterdir())
 
 
 # --- CLI exit codes (preflight and main; mocked grid) -----------------------------------------
