@@ -1,3 +1,13 @@
+# Update — T19–T21 technical work, 2026-12-02
+
+Controlling owner amendment revokes internal personal approval gates. Runner source pins were administratively reconciled under actor Codex; no personal approval or retroactive runner PASS was asserted. do-all T19 remains blocked on its legacy G4 approval record, so authorized project-local task execution is used. Recovery files remain intact and ignored.
+
+T19 replication runner and tests were implemented and committed in small recovery commits. Canonical split identity, exact nine estimator/policy cells, two model fits and lineage are checked at the outer boundary. Focused T19 tests: 35 passed, exit 0; final plan counts were tested without running the full grid. Initial tests exposed a missing split_id import and foreign-key ordering issue; both were corrected and retested.
+
+T20 summary metrics and independent fixture tests were implemented and committed. Bias, ddof=1 variance/SD, RMSE, MCSE, completeness, joins and mixed-experiment rejection are tested. T19/T20 combined: 53 passed.
+
+T21 preliminary screen implementation and tests are committed. T21 plus metrics tests: 99 passed, including actual seeded N=100000 TEST-003/005/007 context, reward and logging screens, as well as synthetic TEST-048 and failure/review fixtures. TEST-048 has not been run on actual full-study output. T21 remains incomplete until integration of validation/triage with the full run. T22 full grid has not started.
+
 # Update — controlling owner amendment and technical milestones, 2026-12-02
 
 The owner reaffirmed the 2026-12-01 execution amendment: G1–G7 personal approvals, signatures, independently signed arithmetic, and personal questionnaires are abolished as execution prerequisites. G1–G7 remain technical milestones; substantive scientific criteria, actual course requirements and student authorship remain. Older entries describing pending internal G2/G4 personal decisions are historical and superseded. No retroactive human approval is asserted.
