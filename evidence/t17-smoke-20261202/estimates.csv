@@ -1,0 +1,10 @@
+experiment_id,design_version,logging_scenario,n_train,n_eval,replication_id,evaluation_split_id,policy,policy_version,estimator,estimate,true_value,error,squared_error
+t17-smoke-20261202,design_v1,balanced,500,500,1,design_v1:balanced:n0500:b0001:eval,never,policy_v1,ipw,15.056901884268067,16.0,-0.9430981157319334,0.8894340558971232
+t17-smoke-20261202,design_v1,balanced,500,500,1,design_v1:balanced:n0500:b0001:eval,never,policy_v1,dr_full,15.626342288503812,16.0,-0.37365771149618787,0.13962008536056836
+t17-smoke-20261202,design_v1,balanced,500,500,1,design_v1:balanced:n0500:b0001:eval,never,policy_v1,dr_reduced,15.589596705568715,16.0,-0.4104032944312852,0.16843086408005217
+t17-smoke-20261202,design_v1,balanced,500,500,1,design_v1:balanced:n0500:b0001:eval,always,policy_v1,ipw,19.332875303590775,19.0,0.3328753035907752,0.11080596774065077
+t17-smoke-20261202,design_v1,balanced,500,500,1,design_v1:balanced:n0500:b0001:eval,always,policy_v1,dr_full,18.730867107714612,19.0,-0.2691328922853877,0.07243251370989812
+t17-smoke-20261202,design_v1,balanced,500,500,1,design_v1:balanced:n0500:b0001:eval,always,policy_v1,dr_reduced,18.699019475082604,19.0,-0.3009805249173958,0.09058927637955111
+t17-smoke-20261202,design_v1,balanced,500,500,1,design_v1:balanced:n0500:b0001:eval,available,policy_v1,ipw,19.262665377573487,19.5,-0.2373346224265127,0.05632772300233535
+t17-smoke-20261202,design_v1,balanced,500,500,1,design_v1:balanced:n0500:b0001:eval,available,policy_v1,dr_full,19.34669634184309,19.5,-0.15330365815691138,0.02350201160429114
+t17-smoke-20261202,design_v1,balanced,500,500,1,design_v1:balanced:n0500:b0001:eval,available,policy_v1,dr_reduced,19.311694329819126,19.5,-0.18830567018087407,0.03545902542226813

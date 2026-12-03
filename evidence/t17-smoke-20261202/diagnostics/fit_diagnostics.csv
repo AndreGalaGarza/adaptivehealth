@@ -1,0 +1,3 @@
+experiment_id,design_version,logging_scenario,n_train,n_eval,replication_id,model_type,model_version,fit_split_id,evaluation_split_id,rank,condition_number,conditioning_warning,outside_reward_range_prediction_count
+t17-smoke-20261202,design_v1,balanced,500,500,1,full,ols_v1,design_v1:balanced:n0500:b0001:train,design_v1:balanced:n0500:b0001:eval,7,199.64308044891735,false,0
+t17-smoke-20261202,design_v1,balanced,500,500,1,reduced,ols_v1,design_v1:balanced:n0500:b0001:train,design_v1:balanced:n0500:b0001:eval,5,106.93241792462729,false,0

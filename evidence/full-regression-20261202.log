@@ -1,0 +1,66 @@
+........................................................................ [  5%]
+........................................................................ [ 11%]
+........................................................................ [ 17%]
+........................................................................ [ 22%]
+........................................................................ [ 28%]
+........................................................................ [ 34%]
+........................................................................ [ 39%]
+........................................................................ [ 45%]
+........................................................................ [ 51%]
+........................................................................ [ 56%]
+........................................................................ [ 62%]
+........................................................................ [ 68%]
+........................................................................ [ 73%]
+........................................................................ [ 79%]
+........................................................................ [ 85%]
+........................................................................ [ 90%]
+........................................................................ [ 96%]
+..........................................                               [100%]
+========================= recorded scientific screens ==========================
+TEST-003 N=100000 seed=8302026 spawn_key=(900, 3) min(C1)=0.00050794 max(C1)=59.99931884
+TEST-003 mean(C1): observed=30.04517506 target=30.0 |diff|=0.04517506 bound=0.32863353 PASS
+TEST-003 var(C1): observed=300.13726253 target=300.0 |diff|=0.13726253 bound=5.09116882 PASS
+TEST-003 mean(C2): observed=0.49815000 target=0.5 |diff|=0.00185000 bound=0.00948683 PASS
+TEST-003 mean(C3): observed=0.49968000 target=0.5 |diff|=0.00032000 bound=0.00948683 PASS
+TEST-003 corr(C1,C2): observed=-0.00017674 target=0.0 |diff|=0.00017674 bound=0.01897367 PASS
+TEST-003 corr(C1,C3): observed=-0.00774416 target=0.0 |diff|=0.00774416 bound=0.01897367 PASS
+TEST-003 corr(C2,C3): observed=0.00417766 target=0.0 |diff|=0.00417766 bound=0.01897367 PASS
+TEST-005 N=100000 seed=8302026 keys={'context': (900, 5, 0), 'action': (900, 5, 1), 'reward': (900, 5, 2)} min(R)=0.12991680 max(R)=48.98913362 A1=50021 A0=49979
+TEST-005 overall (n=100000): Z_R=0.471335 bound=6.0 PASS
+TEST-005 overall (n=100000): mean(U)/SE=1.681168 bound=6.0 PASS
+TEST-005 C2=0,C3=0,A=0 (n=12532): Z_R=-1.220772 bound=6.0 PASS
+TEST-005 C2=0,C3=0,A=0 (n=12532): mean(U)/SE=-0.361041 bound=6.0 PASS
+TEST-005 C2=0,C3=0,A=1 (n=12490): Z_R=0.240195 bound=6.0 PASS
+TEST-005 C2=0,C3=0,A=1 (n=12490): mean(U)/SE=-0.735216 bound=6.0 PASS
+TEST-005 C2=0,C3=1,A=0 (n=12536): Z_R=-0.652849 bound=6.0 PASS
+TEST-005 C2=0,C3=1,A=0 (n=12536): mean(U)/SE=0.183444 bound=6.0 PASS
+TEST-005 C2=0,C3=1,A=1 (n=12612): Z_R=-0.170389 bound=6.0 PASS
+TEST-005 C2=0,C3=1,A=1 (n=12612): mean(U)/SE=2.998146 bound=6.0 PASS
+TEST-005 C2=1,C3=0,A=0 (n=12277): Z_R=1.197074 bound=6.0 PASS
+TEST-005 C2=1,C3=0,A=0 (n=12277): mean(U)/SE=1.460980 bound=6.0 PASS
+TEST-005 C2=1,C3=0,A=1 (n=12524): Z_R=1.226360 bound=6.0 PASS
+TEST-005 C2=1,C3=0,A=1 (n=12524): mean(U)/SE=1.355251 bound=6.0 PASS
+TEST-005 C2=1,C3=1,A=0 (n=12634): Z_R=-0.713021 bound=6.0 PASS
+TEST-005 C2=1,C3=1,A=0 (n=12634): mean(U)/SE=-0.677564 bound=6.0 PASS
+TEST-005 C2=1,C3=1,A=1 (n=12395): Z_R=1.140472 bound=6.0 PASS
+TEST-005 C2=1,C3=1,A=1 (n=12395): mean(U)/SE=0.156668 bound=6.0 PASS
+TEST-009 truths: never=16.0, always=19.0, available=19.5; four-cell check: never=16.0, always=19.0, available=19.5
+G1 sample design_v1:balanced:n0500:b0001:train: n=500 A1=250 A0=250 mean(R)=17.404865 min(R)=1.932392 max(R)=43.124015 mean(C1)=29.744169 keys=[(100, 0, 500, 1, 0, 0), (100, 0, 500, 1, 0, 1), (100, 0, 500, 1, 0, 2)]
+G1 sample design_v1:balanced:n0500:b0001:eval: n=500 A1=259 A0=241 mean(R)=17.194889 min(R)=2.143314 max(R)=43.355658 mean(C1)=28.948587 keys=[(100, 0, 500, 1, 1, 0), (100, 0, 500, 1, 1, 1), (100, 0, 500, 1, 1, 2)]
+TEST-011 noiseless full: rank=7/7 kappa=2.011091e+02 max|Xb_hat-Xb|=5.400e-13 max|b_hat-b|=1.776e-14
+TEST-011 noiseless reduced: rank=5/5 kappa=1.052047e+02 max|Xb_hat-Xb|=1.776e-14 max|b_hat-b|=1.066e-14
+TEST-011 conditioning full: kappa=1.558259e+10 threshold=6.710886e+07 rank=7
+TEST-011 conditioning reduced: kappa=1.558151e+10 threshold=6.710886e+07 rank=5
+T10 simulated train n500 b1 full: rank=7 kappa=199.643080 coef=[11.142923, 0.078973, 2.783903, 2.329637, -2.965218, 10.491510, 1.341751]
+T10 simulated train n500 b1 reduced: rank=5 kappa=106.932418 coef=[8.083170, 0.080181, 8.042936, 3.188684, 2.810028]
+TEST-007 balanced overall: N=100000 A1=50022 A0=49978 rate=0.50022000 mean_e1=0.50000000 Z=0.13914022 bound=6.0 PASS keys=(900,7,0,0|1) seed=8302026
+TEST-007 balanced C2=0: N=50052 A1=25147 A0=24905 rate=0.50241749 mean_e1=0.50000000 Z=1.08169457 bound=6.0 PASS keys=(900,7,0,0|1) seed=8302026
+TEST-007 balanced C2=1: N=49948 A1=24875 A0=25073 rate=0.49801794 mean_e1=0.50000000 Z=-0.88594373 bound=6.0 PASS keys=(900,7,0,0|1) seed=8302026
+TEST-007 unequal overall: N=100000 A1=49833 A0=50167 rate=0.49833000 mean_e1=0.49849400 Z=-0.12965338 bound=6.0 PASS keys=(900,7,1,0|1) seed=8302026
+TEST-007 unequal C2=0: N=50251 A1=10008 A0=40243 rate=0.19916022 mean_e1=0.20000000 Z=-0.47063054 bound=6.0 PASS keys=(900,7,1,0|1) seed=8302026
+TEST-007 unequal C2=1: N=49749 A1=39825 A0=9924 rate=0.80051860 mean_e1=0.80000000 Z=0.28917952 bound=6.0 PASS keys=(900,7,1,0|1) seed=8302026
+T18 replay of t17-smoke-20261202: 6 files byte-identical; never/ipw=15.056901884268067; never/dr_full=15.626342288503812; never/dr_reduced=15.589596705568715; always/ipw=19.332875303590775; always/dr_full=18.730867107714612; always/dr_reduced=18.699019475082604; available/ipw=19.262665377573487; available/dr_full=19.34669634184309; available/dr_reduced=19.311694329819126
+T18 one-draw audit (no closeness claimed): never/ipw=15.056902 (independent 15.056902, truth 16.0); never/dr_full=15.626342 (independent 15.626342, truth 16.0); never/dr_reduced=15.589597 (independent 15.589597, truth 16.0); always/ipw=19.332875 (independent 19.332875, truth 19.0); always/dr_full=18.730867 (independent 18.730867, truth 19.0); always/dr_reduced=18.699019 (independent 18.699019, truth 19.0); available/ipw=19.262665 (independent 19.262665, truth 19.5); available/dr_full=19.346696 (independent 19.346696, truth 19.5); available/dr_reduced=19.311694 (independent 19.311694, truth 19.5)
+T18 zero-e injection: failed key balanced:1000:1, e_logged: values must be finite and in (0, 1] [experiment_id='t18_zero_e', scenario='balanced', n=1000, b=1, split_id='design_v1:balanced:n1000:b0001:eval']
+T18 rank injection: failed key balanced:2000:1, OLS 'full': numerical rank 5 < p=7 (no fallback applied) [experiment_id='t18_rank', scenario='balanced', n=2000, b=1, split_id='design_v1:balanced:n2000:b0001:train']
+1266 passed in 6.70s

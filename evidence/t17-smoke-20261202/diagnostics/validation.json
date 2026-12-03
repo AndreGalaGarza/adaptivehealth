@@ -1,0 +1,15 @@
+{
+  "experiment_id": "t17-smoke-20261202",
+  "failing_run_keys": [],
+  "optional_features": {
+    "level2": "not_run",
+    "level3": "not_run"
+  },
+  "resolutions": [],
+  "schema_version": "output_v1",
+  "status": "incomplete",
+  "tests": [],
+  "warnings": [
+    "smoke run: validation not certified"
+  ]
+}
