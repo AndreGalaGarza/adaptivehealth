@@ -1,3 +1,9 @@
+# Update — controlling owner amendment and technical milestones, 2026-12-02
+
+The owner reaffirmed the 2026-12-01 execution amendment: G1–G7 personal approvals, signatures, independently signed arithmetic, and personal questionnaires are abolished as execution prerequisites. G1–G7 remain technical milestones; substantive scientific criteria, actual course requirements and student authorship remain. Older entries describing pending internal G2/G4 personal decisions are historical and superseded. No retroactive human approval is asserted.
+
+Autonomous technical review: the documented estimator audit and 1,266-test regression, T15 actual nine-row exclusion, T17 contextual failure artifact and one-run smoke, and independent T18 replay/formula and zero-propensity/rank-failure checks support G2/G4 technical milestone entry for T19. The smoke remains smoke_only; the full replication grid, stochastic screens, comprehensive validation records and scientific conclusions remain unexecuted. Reconstructed T15/T16 source is not claimed identical to lost source. Historical G1/G3 evidence remains available. do-all's stale reviews and missing T14–T18 records are administrative runner state, not fabricated PASS records; supported reconciliation remains unresolved.
+
 # Update — source-preservation check and README, 2026-12-02
 
 HEAD and the independently queried remote main both equal 762fadf2a0f6d4f2c4a65036bac844401a4620b1; `.git` and its index are not writable in this runtime. No commit, push, or runner import was performed. The existing verified tar snapshot matches all archived current files except this ledger and the separately snapshotted README, which each have verified before/after copies in `.recovery/snapshot-20261202T185717604660Z/`. Regression log hash matches its snapshot; 1266 passed, including the four T17 cases. Reconstructed T15/T16 source is not claimed identical to the lost source.
