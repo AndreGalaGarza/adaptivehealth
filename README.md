@@ -36,10 +36,15 @@ Exact truths average the four (C2, C3) cells with E[C1] = 30; they are never sim
 Target: CPython 3.11.9. From the repository root:
 
 ```bash
-python3.11 -m venv .venv
+python3.11 -m venv .venv      # or: uv venv --python 3.11.9 --seed .venv
 .venv/bin/python -m pip install -r requirements.lock
 .venv/bin/python -m pytest -q
 ```
+
+On the development host, `python3.11` is a uv-managed build whose `venv` fails at
+`ensurepip`; the `uv venv` form is the one verified there. The presentation is rebuilt with
+`presentation/render.sh PNG_DIR`, which needs `presentation/requirements.txt` in a separate
+environment and Microsoft PowerPoint reachable from WSL.
 
 ## Reproduce
 

@@ -1,3 +1,7 @@
+# Update — autonomous core completion, 2026-12-02 (Claude Code)
+
+Under the owner's December 2 completion directive. Preservation preflight: local backup branch pushed, mirror clone matched both branch SHAs, verified full snapshot under `~/backups/adaptivehealth/`. Fixed one test defect (empty experiment-ID fixture). T21/T22: evidence generator (32 entries, none failed), full balanced core `core-design-v1-20261202` at revision 31876a0, status complete_core: 3000 replications, 27000 estimates, 27 summaries, 6000 fits, no failures, no stochastic flags. T23: independent recomputation (max relative difference 6.1e-15) and clean-clone fresh-venv replay identical apart from run ID. T24: figures and table. T25: README and AI_USE_LOG.md. T26: slides, PDF, study guide. T27: evidence checklist only, no report prose. T28: technical part in DELIVERY_CHECKLIST.md and evidence/post-core-checks.md; student items, uploads and signatures are not done. G1-G7 are technical milestones per the owner amendment; G7 course submission is not complete. T29-T35 not run. Slide deadline conflict: ASSIGNMENT_INSTRUCTIONS says December 6; directive says December 8.
+
 # Update — T19–T21 technical work, 2026-12-02
 
 Controlling owner amendment revokes internal personal approval gates. Runner source pins were administratively reconciled under actor Codex; no personal approval or retroactive runner PASS was asserted. do-all T19 remains blocked on its legacy G4 approval record, so authorized project-local task execution is used. Recovery files remain intact and ignored.
