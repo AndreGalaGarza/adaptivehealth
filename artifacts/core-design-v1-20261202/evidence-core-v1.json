@@ -1,0 +1,262 @@
+{
+  "schema_version": "evidence_v1",
+  "git_revision": "31876a0c25ca99f5481843fa5b83e8cff6a987d8",
+  "tests": [
+    {
+      "test_id": "TEST-001",
+      "kind": "exact",
+      "status": "pass",
+      "command": ".venv/bin/python -m pytest -q tests/test_policies_logging.py::test_policy_registry_is_exact tests/test_pipeline_reproducibility.py::test_registries_are_exact tests/test_pipeline_reproducibility.py::test_forbidden_identifiers_are_rejected tests/test_pipeline_reproducibility.py::test_forbidden_options_are_unknown_keys tests/test_scope_exclusions.py",
+      "exit_code": 0,
+      "detail": "exact policy/estimator registries; forbidden identifiers refused; result: 25 passed in 0.17s"
+    },
+    {
+      "test_id": "TEST-002",
+      "kind": "exact",
+      "status": "pass",
+      "command": ".venv/bin/python -m pytest -q tests/test_dgp.py::test_frozen_constants_match_config tests/test_dgp.py::test_conditional_mean_hand_table tests/test_dgp.py::test_treatment_effect_cells_do_not_depend_on_c1 tests/test_dgp.py::test_mean_bounds_are_8_and_30 tests/test_dgp.py::test_non_integer_c1_uses_exact_affine_form",
+      "exit_code": 0,
+      "detail": "hand-table conditional mean and effect cells; result: 8 passed in 0.14s"
+    },
+    {
+      "test_id": "TEST-004",
+      "kind": "exact",
+      "status": "pass",
+      "command": ".venv/bin/python -m pytest -q tests/test_dgp.py::test_moment_hand_values tests/test_dgp.py::test_moment_identities_from_beta_shapes_on_full_range tests/test_dgp.py::test_invalid_beta_shapes_are_rejected",
+      "exit_code": 0,
+      "detail": "beta shapes and moment identities; result: 7 passed in 0.10s"
+    },
+    {
+      "test_id": "TEST-006",
+      "kind": "exact",
+      "status": "pass",
+      "command": ".venv/bin/python -m pytest -q tests/test_policies_logging.py::test_probability_columns_by_context tests/test_policies_logging.py::test_every_context_action_cell tests/test_policies_logging.py::test_action_threshold_is_strictly_below_e1 tests/test_policies_logging.py::test_unconditional_e1_is_not_the_observed_denominator tests/test_policies_logging.py::test_frozen_logger_constants_match_config tests/test_independence.py::test_unequal_observed_action_propensity_cells tests/test_independence.py::test_balanced_logged_propensity_is_half",
+      "exit_code": 0,
+      "detail": "exact logger enumeration, observed-action propensity; result: 12 passed in 0.16s"
+    },
+    {
+      "test_id": "TEST-008",
+      "kind": "exact",
+      "status": "pass",
+      "command": ".venv/bin/python -m pytest -q tests/test_policies_logging.py::test_actions_match_specification tests/test_policies_logging.py::test_available_depends_only_on_c2 tests/test_policies_logging.py::test_fixed_policies_ignore_every_covariate tests/test_policies_logging.py::test_probabilities_are_one_hot_in_a0_a1_order tests/test_policies_logging.py::test_row_order_is_preserved_under_permutation",
+      "exit_code": 0,
+      "detail": "fixed policies on mixed and permuted contexts; result: 12 passed in 0.11s"
+    },
+    {
+      "test_id": "TEST-009",
+      "kind": "exact",
+      "status": "pass",
+      "command": ".venv/bin/python -m pytest -q tests/test_dgp.py::test_truth_matches_spec_and_independent_four_cell_integration tests/test_dgp.py::test_truth_matches_production_mu_and_policy_on_cell_grid tests/test_dgp.py::test_ordered_contrasts tests/test_dgp.py::test_truth_uses_no_data_and_is_invariant tests/test_dgp.py::test_sample_oracle_average_is_not_the_truth",
+      "exit_code": 0,
+      "detail": "analytic truths 16/19/19.5 against independent four-cell integration; result: 11 passed in 5.37s"
+    },
+    {
+      "test_id": "TEST-010",
+      "kind": "exact",
+      "status": "pass",
+      "command": ".venv/bin/python -m pytest -q tests/test_ols_estimators.py::test_feature_order_matches_frozen_config tests/test_ols_estimators.py::test_design_equals_hand_written_matrix tests/test_ols_estimators.py::test_reduced_omits_exactly_the_two_interactions tests/test_ols_estimators.py::test_interactions_follow_the_supplied_actions",
+      "exit_code": 0,
+      "detail": "hand-written 7/5 column designs; result: 5 passed in 0.10s"
+    },
+    {
+      "test_id": "TEST-011",
+      "kind": "exact",
+      "status": "pass",
+      "command": ".venv/bin/python -m pytest -q tests/test_ols_estimators.py::test_noiseless_fit_recovers_coefficients tests/test_ols_estimators.py::test_rank_deficient_fit_fails_without_fallback tests/test_ols_estimators.py::test_solver_rejects_singular_hand_design tests/test_ols_estimators.py::test_ill_conditioned_full_rank_fit_is_flagged_not_failed tests/test_ols_estimators.py::test_simulated_train_fit_matches_independent_qr tests/test_ols_estimators.py::test_no_inverse_or_penalized_solver_in_source",
+      "exit_code": 0,
+      "detail": "noiseless recovery, rank-deficient rejection, independent QR comparison; result: 16 passed in 0.12s"
+    },
+    {
+      "test_id": "TEST-012",
+      "kind": "exact",
+      "status": "pass",
+      "command": ".venv/bin/python -m pytest -q tests/test_ols_estimators.py::test_t11_counterfactual_hand_values_and_policy_indexing",
+      "exit_code": 0,
+      "detail": "counterfactual interaction rebuild and policy indexing; result: 2 passed in 0.09s"
+    },
+    {
+      "test_id": "TEST-013",
+      "kind": "exact",
+      "status": "pass",
+      "command": ".venv/bin/python -m pytest -q tests/test_ols_estimators.py::test_fit_uses_only_train_rewards tests/test_ols_estimators.py::test_fit_rejects_evaluation_batch tests/test_independence.py::test_role_barriers tests/test_independence.py::test_swapped_or_same_role_pairs_are_rejected tests/test_independence.py::test_training_data_cannot_be_relabelled_across_types tests/test_independence.py::test_same_data_in_both_roles_is_rejected",
+      "exit_code": 0,
+      "detail": "train-only fitting and role/lineage barriers; result: 6 passed in 0.16s"
+    },
+    {
+      "test_id": "TEST-014",
+      "kind": "exact",
+      "status": "pass",
+      "command": ".venv/bin/python -m pytest -q tests/test_independence.py::test_t11_reward_perturbation_and_lineage",
+      "exit_code": 0,
+      "detail": "evaluation reward perturbation leaves fits/predictions unchanged; result: 2 passed in 0.11s"
+    },
+    {
+      "test_id": "TEST-015",
+      "kind": "exact",
+      "status": "pass",
+      "command": ".venv/bin/python -m pytest -q tests/test_t15_t16_reconstructed.py::test_t15_actual_output_exclusions tests/test_t15_t16_reconstructed.py::test_t15_replication_rows_and_independent_estimates tests/test_pipeline_reproducibility.py::test_forbidden_identifiers_are_rejected tests/test_scope_exclusions.py",
+      "exit_code": 0,
+      "detail": "unsupported estimators rejected and absent from actual output rows; result: 18 passed in 0.19s"
+    },
+    {
+      "test_id": "TEST-016",
+      "kind": "exact",
+      "status": "pass",
+      "command": ".venv/bin/python -m pytest -q tests/test_ols_estimators.py::test_t12_hand_unequal_and_hajek tests/test_ols_estimators.py::test_t12_balanced_and_unclipped",
+      "exit_code": 0,
+      "detail": "hand IPW with denominator n, unnormalized; result: 2 passed in 0.10s"
+    },
+    {
+      "test_id": "TEST-017",
+      "kind": "exact",
+      "status": "pass",
+      "command": ".venv/bin/python -m pytest -q tests/test_ols_estimators.py::test_t12_hand_unequal_and_hajek tests/test_ols_estimators.py::test_t12_balanced_and_unclipped",
+      "exit_code": 0,
+      "detail": "unequal-propensity weight vector 1.25/5, balanced 2; result: 2 passed in 0.09s"
+    },
+    {
+      "test_id": "TEST-018",
+      "kind": "exact",
+      "status": "pass",
+      "command": ".venv/bin/python -m pytest -q tests/test_ols_estimators.py::test_t13_hand_scores_and_out_of_range",
+      "exit_code": 0,
+      "detail": "hand DR scores; result: 2 passed in 0.09s"
+    },
+    {
+      "test_id": "TEST-019",
+      "kind": "exact",
+      "status": "pass",
+      "command": ".venv/bin/python -m pytest -q tests/test_ols_estimators.py::test_t13_fitted_policies_and_rejections tests/test_t18.py::test_nine_estimates_match_independent_formulas_and_fixed_truth",
+      "exit_code": 0,
+      "detail": "fitted full/reduced DR against independent score audit; result: 3 passed in 0.13s"
+    },
+    {
+      "test_id": "TEST-020",
+      "kind": "exact",
+      "status": "pass",
+      "command": ".venv/bin/python -m pytest -q tests/test_ols_estimators.py::test_t12_invalid_propensity_rejected_before_division tests/test_ols_estimators.py::test_t12_invalid_target_rejected tests/test_independence.py::test_invalid_propensity_values_are_rejected tests/test_independence.py::test_wrong_logged_propensity_is_rejected tests/test_independence.py::test_using_e1_for_action_zero_is_rejected tests/test_independence.py::test_e1_equal_to_one_is_rejected tests/test_t18.py::test_zero_propensity_after_valid_replication_fails_closed",
+      "exit_code": 0,
+      "detail": "invalid propensity and target rejection; result: 26 passed in 0.24s"
+    },
+    {
+      "test_id": "TEST-021",
+      "kind": "exact",
+      "status": "pass",
+      "command": ".venv/bin/python -m pytest -q tests/test_ols_estimators.py::test_t11_no_clipping tests/test_ols_estimators.py::test_t12_balanced_and_unclipped tests/test_ols_estimators.py::test_t13_hand_scores_and_out_of_range",
+      "exit_code": 0,
+      "detail": "no clipping of predictions or estimates; result: 5 passed in 0.12s"
+    },
+    {
+      "test_id": "TEST-022",
+      "kind": "exact",
+      "status": "pass",
+      "command": ".venv/bin/python -m pytest -q tests/test_failure_integration.py tests/test_ols_estimators.py::test_malformed_design_inputs_are_rejected tests/test_ols_estimators.py::test_malformed_ols_designs_are_rejected tests/test_ols_estimators.py::test_t12_nan_reward_and_train_rejected tests/test_independence.py::test_misaligned_shapes_are_rejected tests/test_independence.py::test_wrong_context_columns_are_rejected tests/test_independence.py::test_invalid_values_are_rejected tests/test_independence.py::test_error_carries_run_context tests/test_t18.py::test_rank_deficient_train_fixture_late_in_plan_fails_closed",
+      "exit_code": 0,
+      "detail": "typed rejection of malformed inputs with contextual run failure log; result: 97 passed in 0.33s"
+    },
+    {
+      "test_id": "TEST-024",
+      "kind": "exact",
+      "status": "pass",
+      "command": ".venv/bin/python -m pytest -q tests/test_t18.py::test_nine_rows_reference_one_evaluation_split tests/test_t18.py::test_pairing_audit_detects_regenerated_evaluation_data",
+      "exit_code": 0,
+      "detail": "nine rows share one evaluation split; result: 2 passed in 0.11s"
+    },
+    {
+      "test_id": "TEST-025",
+      "kind": "exact",
+      "status": "pass",
+      "command": ".venv/bin/python -m pytest -q tests/test_pipeline_reproducibility.py::test_literal_spawn_keys_and_split_ids tests/test_pipeline_reproducibility.py::test_full_planned_grid_keys_are_unique_and_exact tests/test_pipeline_reproducibility.py::test_core_grid_keys_are_unique_and_balanced_only tests/test_pipeline_reproducibility.py::test_mapping_is_invariant_to_iteration_order tests/test_pipeline_reproducibility.py::test_draws_are_invariant_to_creation_and_consumption_order tests/test_pipeline_reproducibility.py::test_stream_code_has_no_fragile_seeding",
+      "exit_code": 0,
+      "detail": "stream-key uniqueness and order invariance; result: 6 passed in 6.28s"
+    },
+    {
+      "test_id": "TEST-026",
+      "kind": "exact",
+      "status": "pass",
+      "command": ".venv/bin/python -m pytest -q tests/test_pipeline_reproducibility.py::test_same_key_replays_identically tests/test_pipeline_reproducibility.py::test_different_base_seed_gives_different_draws tests/test_pipeline_reproducibility.py::test_each_key_component_gives_different_draws tests/test_pipeline_reproducibility.py::test_streams_ignore_and_do_not_touch_global_rng tests/test_t18.py::test_saved_smoke_replays_byte_identically",
+      "exit_code": 0,
+      "detail": "same-key replay and different-seed difference; result: 15 passed in 0.18s"
+    },
+    {
+      "test_id": "TEST-027",
+      "kind": "exact",
+      "status": "pass",
+      "command": ".venv/bin/python -m pytest -q tests/test_metrics.py::test_hand_scored_three_replication_cells tests/test_metrics.py::test_zero_bias_and_zero_error_cells tests/test_metrics.py::test_variance_denominator_is_b_minus_one_not_b",
+      "exit_code": 0,
+      "detail": "hand-scored bias/variance/RMSE/MCSE; result: 3 passed in 0.08s"
+    },
+    {
+      "test_id": "TEST-028",
+      "kind": "exact",
+      "status": "pass",
+      "command": ".venv/bin/python -m pytest -q tests/test_metrics.py::test_rmse_identity_and_independent_recomputation_larger_b tests/test_metrics.py::test_rmse_is_not_sd_when_biased",
+      "exit_code": 0,
+      "detail": "RMSE decomposition identity; result: 2 passed in 0.09s"
+    },
+    {
+      "test_id": "TEST-029",
+      "kind": "exact",
+      "status": "pass",
+      "command": ".venv/bin/python -m pytest -q tests/test_metrics.py::test_mcse_uses_replication_count_not_evaluation_rows",
+      "exit_code": 0,
+      "detail": "MCSE uses replication count; result: 1 passed in 0.10s"
+    },
+    {
+      "test_id": "TEST-030",
+      "kind": "exact",
+      "status": "pass",
+      "command": ".venv/bin/python -m pytest -q tests/test_metrics.py::test_truth_conflicts_rejected tests/test_metrics.py::test_estimate_truth_conflicts_rejected tests/test_metrics.py::test_output_order_independent_of_input_and_truth_order tests/test_dgp.py::test_join_is_one_to_one_under_scrambled_rows_and_ids tests/test_dgp.py::test_join_rejects_unknown_or_malformed_ids tests/test_dgp.py::test_invalid_truth_tables_are_rejected",
+      "exit_code": 0,
+      "detail": "one-to-one truth join and conflict rejection; result: 26 passed in 0.14s"
+    },
+    {
+      "test_id": "TEST-031",
+      "kind": "exact",
+      "status": "pass",
+      "command": ".venv/bin/python -m pytest -q tests/test_t18.py::test_saved_tables_roundtrip_exactly tests/test_t18.py::test_malformed_estimates_rejected tests/test_t18.py::test_version_and_lineage_drift_rejected tests/test_t15_t16_reconstructed.py::test_t16_float64_csv_roundtrip_is_bit_exact tests/test_t15_t16_reconstructed.py::test_t16_malformed_cells_are_rejected",
+      "exit_code": 0,
+      "detail": "table roundtrip and malformed rejection; result: 27 passed in 0.44s"
+    },
+    {
+      "test_id": "TEST-033",
+      "kind": "exact",
+      "status": "pass",
+      "command": ".venv/bin/python -m pytest -q tests/test_t18.py::test_two_runs_hash_match_and_mixing_is_refused tests/test_t18.py::test_manifest_version_and_null_fields_rejected tests/test_t15_t16_reconstructed.py::test_t16_two_runs_overwrite_and_merge_are_refused tests/test_t15_t16_reconstructed.py::test_t16_post_write_tampering_is_detected",
+      "exit_code": 0,
+      "detail": "hash manifest, overwrite and mixed-run refusal; result: 11 passed in 0.88s"
+    },
+    {
+      "test_id": "TEST-036",
+      "kind": "exact",
+      "status": "pass",
+      "command": ".venv/bin/python -m pytest -q tests/test_t18.py::test_zero_propensity_after_valid_replication_fails_closed tests/test_t18.py::test_rank_deficient_train_fixture_late_in_plan_fails_closed tests/test_t18.py::test_late_estimator_failure_discards_partial_replication tests/test_t18.py::test_failed_replication_cannot_be_relabelled_or_omitted",
+      "exit_code": 0,
+      "detail": "injected failures after earlier successes mark the run failed; result: 4 passed in 0.38s"
+    },
+    {
+      "test_id": "TEST-045",
+      "kind": "exact",
+      "status": "pass",
+      "command": ".venv/bin/python -m pytest -q tests/test_scope_exclusions.py",
+      "exit_code": 0,
+      "detail": "static exclusion of rejected method families; result: 2 passed in 0.01s"
+    },
+    {
+      "test_id": "TEST-046",
+      "kind": "exact",
+      "status": "pass",
+      "command": ".venv/bin/python -m pytest -q tests/test_pipeline_reproducibility.py::test_every_frozen_value_mutation_is_rejected tests/test_pipeline_reproducibility.py::test_every_missing_key_is_rejected tests/test_pipeline_reproducibility.py::test_unknown_key_rejected_in_every_object tests/test_pipeline_reproducibility.py::test_final_mode_rejects_other_replication_counts tests/test_pipeline_reproducibility.py::test_smoke_can_never_claim_completion tests/test_pipeline_reproducibility.py::test_validate_config_detects_forced_tampering",
+      "exit_code": 0,
+      "detail": "frozen configuration mutation rejection; result: 493 passed in 0.88s"
+    },
+    {
+      "test_id": "TEST-047",
+      "kind": "exact",
+      "status": "pass",
+      "command": "python -m venv; pip install -r requirements.lock; pip check; python -m adaptivehealth.run ... --smoke; .venv/bin/python -m pytest -q tests/test_t18.py::test_cli_smoke_in_clean_directory tests/test_t18.py::test_interrupted_commit_leaves_no_partial_output",
+      "exit_code": 0,
+      "detail": "fresh-venv smoke exit 0, output:  \"estimates_expected\": 27, \"estimates_planned\": 9, \"fit_diagnostics\": 2, \"fit_diagnostics_expected\": 6, \"fit_diagnostics_planned\": 2, \"replications_expected\": 3, \"replications_planned\": 1, \"replications_present\": 1, \"summaries\": 0, \"truths\": 3}, \"experiment_id\": \"clean-smoke\", \"output_dir\": \"/tmp/tmpgfwddkbl/clean-smoke\", \"run_status\": \"smoke_only\", \"runtime_seconds\": 0.094, \"storage_bytes\": 7065} | CLI smoke/no half-written output; result: 3 passed in 0.27s; final B=1000 counts are checked by TEST-032 in the core run itself"
+    }
+  ]
+}

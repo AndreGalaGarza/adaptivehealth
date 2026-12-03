@@ -1,0 +1,329 @@
+{
+  "experiment_id": "core-design-v1-20261202",
+  "failing_run_keys": [],
+  "optional_features": {
+    "level2": "not_run",
+    "level3": "not_run"
+  },
+  "resolutions": [],
+  "schema_version": "output_v1",
+  "status": "pass",
+  "tests": [
+    {
+      "detail": "context; size=100000; seed=8302026; keys={'context': (900, 3)}; checks=10; finite: pass; C1 in [0,60]: pass; C2,C3 in {0,1}: pass; mean(C1): pass observed=30.045175058361295 target=30.0 |diff|=0.04517505836129487 bound=0.3286335345030997; var(C1): pass observed=300.1372625268494 target=300.0 |diff|=0.13726252684938345 bound=5.091168824543142; mean(C2): pass observed=0.49815 target=0.5 |diff|=0.0018500000000000183 bound=0.009486832980505138; mean(C3): pass observed=0.49968 target=0.5 |diff|=0.00031999999999998696 bound=0.009486832980505138; corr(C1,C2): pass observed=-0.00017673635652934428 target=0.0 |diff|=0.00017673635652934428 bound=0.018973665961010275; corr(C1,C3): pass observed=-0.007744162269573798 target=0.0 |diff|=0.007744162269573798 bound=0.018973665961010275; corr(C2,C3): pass observed=0.004177661451769639 target=0.0 |diff|=0.004177661451769639 bound=0.018973665961010275",
+      "kind": "stochastic",
+      "seed": 8302026,
+      "status": "pass",
+      "test_id": "TEST-003"
+    },
+    {
+      "detail": "balanced; size=100000; seed=8302026; keys={'context': (900, 7, 0, 0), 'action': (900, 7, 0, 1)}; checks=10; C2 in {0,1}: pass; A in {0,1}: pass; e1 equals frozen logger: pass; e_logged = e1 if A=1 else 1-e1: pass; overall both actions present: pass (N=100000 A1=50022 A0=49978); overall Z_A: pass observed=0.13914021704740867 target=0.0 |diff|=0.13914021704740867 bound=6.0; C2=0 both actions present: pass (N=50052 A1=25147 A0=24905); C2=0 Z_A: pass observed=1.081694566104631 target=0.0 |diff|=1.081694566104631 bound=6.0; C2=1 both actions present: pass (N=49948 A1=24875 A0=25073); C2=1 Z_A: pass observed=-0.885943729671264 target=0.0 |diff|=0.885943729671264 bound=6.0",
+      "kind": "stochastic",
+      "seed": 8302026,
+      "status": "pass",
+      "test_id": "TEST-007"
+    },
+    {
+      "detail": "unequal; size=100000; seed=8302026; keys={'context': (900, 7, 1, 0), 'action': (900, 7, 1, 1)}; checks=10; C2 in {0,1}: pass; A in {0,1}: pass; e1 equals frozen logger: pass; e_logged = e1 if A=1 else 1-e1: pass; overall both actions present: pass (N=100000 A1=49833 A0=50167); overall Z_A: pass observed=-0.12965338406691237 target=0.0 |diff|=0.12965338406691237 bound=6.0; C2=0 both actions present: pass (N=50251 A1=10008 A0=40243); C2=0 Z_A: pass observed=-0.470630539398825 target=0.0 |diff|=0.470630539398825 bound=6.0; C2=1 both actions present: pass (N=49749 A1=39825 A0=9924); C2=1 Z_A: pass observed=0.2891795229235816 target=0.0 |diff|=0.2891795229235816 bound=6.0",
+      "kind": "stochastic",
+      "seed": 8302026,
+      "status": "pass",
+      "test_id": "TEST-007"
+    },
+    {
+      "detail": "balanced; size=100000; seed=8302026; keys={'context': (900, 5, 0), 'action': (900, 5, 1), 'reward': (900, 5, 2)}; checks=38; R finite: pass; 0 < R < 60: pass; overall N>=2: pass (N=100000); overall Z_R: pass observed=0.47133533964925206 target=0.0 |diff|=0.47133533964925206 bound=6.0; overall sd(U)>0: pass (sd(U)=48.917672886096476); overall mean(U)/SE: pass observed=1.6811680708217391 target=0.0 |diff|=1.6811680708217391 bound=6.0; C2=0,C3=0,A=0 N>=2: pass (N=12532); C2=0,C3=0,A=0 Z_R: pass observed=-1.220772005682857 target=0.0 |diff|=1.220772005682857 bound=6.0; C2=0,C3=0,A=0 sd(U)>0: pass (sd(U)=41.565369744036005); C2=0,C3=0,A=0 mean(U)/SE: pass observed=-0.3610406563627408 target=0.0 |diff|=0.3610406563627408 bound=6.0; C2=0,C3=0,A=1 N>=2: pass (N=12490); C2=0,C3=0,A=1 Z_R: pass observed=0.2401952206683937 target=0.0 |diff|=0.2401952206683937 bound=6.0; C2=0,C3=0,A=1 sd(U)>0: pass (sd(U)=39.64876603398402); C2=0,C3=0,A=1 mean(U)/SE: pass observed=-0.7352163443386381 target=0.0 |diff|=0.7352163443386381 bound=6.0; C2=0,C3=1,A=0 N>=2: pass (N=12536); C2=0,C3=1,A=0 Z_R: pass observed=-0.6528490620022513 target=0.0 |diff|=0.6528490620022513 bound=6.0; C2=0,C3=1,A=0 sd(U)>0: pass (sd(U)=47.59334044089823); C2=0,C3=1,A=0 mean(U)/SE: pass observed=0.18344375862515294 target=0.0 |diff|=0.18344375862515294 bound=6.0; C2=0,C3=1,A=1 N>=2: pass (N=12612); C2=0,C3=1,A=1 Z_R: pass observed=-0.1703886460391677 target=0.0 |diff|=0.1703886460391677 bound=6.0; C2=0,C3=1,A=1 sd(U)>0: pass (sd(U)=48.95368837951113); C2=0,C3=1,A=1 mean(U)/SE: pass observed=2.998145661865526 target=0.0 |diff|=2.998145661865526 bound=6.0; C2=1,C3=0,A=0 N>=2: pass (N=12277); C2=1,C3=0,A=0 Z_R: pass observed=1.1970740184434836 target=0.0 |diff|=1.1970740184434836 bound=6.0; C2=1,C3=0,A=0 sd(U)>0: pass (sd(U)=49.80734507039508); C2=1,C3=0,A=0 mean(U)/SE: pass observed=1.4609801175307664 target=0.0 |diff|=1.4609801175307664 bound=6.0; C2=1,C3=0,A=1 N>=2: pass (N=12524); C2=1,C3=0,A=1 Z_R: pass observed=1.2263599662804692 target=0.0 |diff|=1.2263599662804692 bound=6.0; C2=1,C3=0,A=1 sd(U)>0: pass (sd(U)=54.381325461505476); C2=1,C3=0,A=1 mean(U)/SE: pass observed=1.3552510147618726 target=0.0 |diff|=1.3552510147618726 bound=6.0; C2=1,C3=1,A=0 N>=2: pass (N=12634); C2=1,C3=1,A=0 Z_R: pass observed=-0.7130207224234782 target=0.0 |diff|=0.7130207224234782 bound=6.0; C2=1,C3=1,A=0 sd(U)>0: pass (sd(U)=50.14744880225103); C2=1,C3=1,A=0 mean(U)/SE: pass observed=-0.6775643335794213 target=0.0 |diff|=0.6775643335794213 bound=6.0; C2=1,C3=1,A=1 N>=2: pass (N=12395); C2=1,C3=1,A=1 Z_R: pass observed=1.1404716762802989 target=0.0 |diff|=1.1404716762802989 bound=6.0; C2=1,C3=1,A=1 sd(U)>0: pass (sd(U)=56.88673642467948); C2=1,C3=1,A=1 mean(U)/SE: pass observed=0.15666806436540612 target=0.0 |diff|=0.15666806436540612 bound=6.0",
+      "kind": "stochastic",
+      "seed": 8302026,
+      "status": "pass",
+      "test_id": "TEST-005"
+    },
+    {
+      "detail": "core-design-v1-20261202; size=1000; seed=8302026; keys={}; checks=90; balanced n=500 never/ipw true_value analytic: pass (recorded=16.0 analytic=16.0); balanced n=500 never/ipw metric identities: pass; balanced n=500 never/ipw bias/6MCSE: pass observed=-0.02033368582442714 target=0.0 |diff|=0.02033368582442714 bound=0.15501918356195643; balanced n=500 never/dr_full true_value analytic: pass (recorded=16.0 analytic=16.0); balanced n=500 never/dr_full metric identities: pass; balanced n=500 never/dr_full bias/6MCSE: pass observed=0.01494211966514289 target=0.0 |diff|=0.01494211966514289 bound=0.07311159759599523; balanced n=500 never/dr_reduced true_value analytic: pass (recorded=16.0 analytic=16.0); balanced n=500 never/dr_reduced metric identities: pass; balanced n=500 never/dr_reduced bias/6MCSE: pass observed=0.012612704517736972 target=0.0 |diff|=0.012612704517736972 bound=0.07390741616772055; balanced n=500 always/ipw true_value analytic: pass (recorded=19.0 analytic=19.0); balanced n=500 always/ipw metric identities: pass; balanced n=500 always/ipw bias/6MCSE: pass observed=0.07219437576697792 target=0.0 |diff|=0.07219437576697792 bound=0.1911693494704187; balanced n=500 always/dr_full true_value analytic: pass (recorded=19.0 analytic=19.0); balanced n=500 always/dr_full metric identities: pass; balanced n=500 always/dr_full bias/6MCSE: pass observed=0.03240642032488661 target=0.0 |diff|=0.03240642032488661 bound=0.09003777367669616; balanced n=500 always/dr_reduced true_value analytic: pass (recorded=19.0 analytic=19.0); balanced n=500 always/dr_reduced metric identities: pass; balanced n=500 always/dr_reduced bias/6MCSE: pass observed=0.03154669618987979 target=0.0 |diff|=0.03154669618987979 bound=0.09157337329257595; balanced n=500 available/ipw true_value analytic: pass (recorded=19.5 analytic=19.5); balanced n=500 available/ipw metric identities: pass; balanced n=500 available/ipw bias/6MCSE: pass observed=0.032122347256652216 target=0.0 |diff|=0.032122347256652216 bound=0.19113202742566707; balanced n=500 available/dr_full true_value analytic: pass (recorded=19.5 analytic=19.5); balanced n=500 available/dr_full metric identities: pass; balanced n=500 available/dr_full bias/6MCSE: pass observed=0.02473218108392109 target=0.0 |diff|=0.02473218108392109 bound=0.08615883377530614; balanced n=500 available/dr_reduced true_value analytic: pass (recorded=19.5 analytic=19.5); balanced n=500 available/dr_reduced metric identities: pass; balanced n=500 available/dr_reduced bias/6MCSE: pass observed=0.023055355850701804 target=0.0 |diff|=0.023055355850701804 bound=0.08721662481357154; balanced n=1000 never/ipw true_value analytic: pass (recorded=16.0 analytic=16.0); balanced n=1000 never/ipw metric identities: pass; balanced n=1000 never/ipw bias/6MCSE: pass observed=-0.008377268815856482 target=0.0 |diff|=0.008377268815856482 bound=0.1068505267528255; balanced n=1000 never/dr_full true_value analytic: pass (recorded=16.0 analytic=16.0); balanced n=1000 never/dr_full metric identities: pass; balanced n=1000 never/dr_full bias/6MCSE: pass observed=0.004118529509544437 target=0.0 |diff|=0.004118529509544437 bound=0.052188352858364734; balanced n=1000 never/dr_reduced true_value analytic: pass (recorded=16.0 analytic=16.0); balanced n=1000 never/dr_reduced metric identities: pass; balanced n=1000 never/dr_reduced bias/6MCSE: pass observed=0.0031312387739988326 target=0.0 |diff|=0.0031312387739988326 bound=0.05358919325381116; balanced n=1000 always/ipw true_value analytic: pass (recorded=19.0 analytic=19.0); balanced n=1000 always/ipw metric identities: pass; balanced n=1000 always/ipw bias/6MCSE: pass observed=0.017771109766706268 target=0.0 |diff|=0.017771109766706268 bound=0.13138266208666777; balanced n=1000 always/dr_full true_value analytic: pass (recorded=19.0 analytic=19.0); balanced n=1000 always/dr_full metric identities: pass; balanced n=1000 always/dr_full bias/6MCSE: pass observed=0.0037109650048493138 target=0.0 |diff|=0.0037109650048493138 bound=0.06383997188976812; balanced n=1000 always/dr_reduced true_value analytic: pass (recorded=19.0 analytic=19.0); balanced n=1000 always/dr_reduced metric identities: pass; balanced n=1000 always/dr_reduced bias/6MCSE: pass observed=0.0026222151560649537 target=0.0 |diff|=0.0026222151560649537 bound=0.06493597919619928; balanced n=1000 available/ipw true_value analytic: pass (recorded=19.5 analytic=19.5); balanced n=1000 available/ipw metric identities: pass; balanced n=1000 available/ipw bias/6MCSE: pass observed=0.006701759921145008 target=0.0 |diff|=0.006701759921145008 bound=0.13498836230037017; balanced n=1000 available/dr_full true_value analytic: pass (recorded=19.5 analytic=19.5); balanced n=1000 available/dr_full metric identities: pass; balanced n=1000 available/dr_full bias/6MCSE: pass observed=0.0013826017868217271 target=0.0 |diff|=0.0013826017868217271 bound=0.061552739410911134; balanced n=1000 available/dr_reduced true_value analytic: pass (recorded=19.5 analytic=19.5); balanced n=1000 available/dr_reduced metric identities: pass; balanced n=1000 available/dr_reduced bias/6MCSE: pass observed=0.0007788314020121589 target=0.0 |diff|=0.0007788314020121589 bound=0.06269404888734073; balanced n=2000 never/ipw true_value analytic: pass (recorded=16.0 analytic=16.0); balanced n=2000 never/ipw metric identities: pass; balanced n=2000 never/ipw bias/6MCSE: pass observed=0.001609806566539662 target=0.0 |diff|=0.001609806566539662 bound=0.07868508983918046; balanced n=2000 never/dr_full true_value analytic: pass (recorded=16.0 analytic=16.0); balanced n=2000 never/dr_full metric identities: pass; balanced n=2000 never/dr_full bias/6MCSE: pass observed=-0.0017759300766328145 target=0.0 |diff|=0.0017759300766328145 bound=0.037008559717235524; balanced n=2000 never/dr_reduced true_value analytic: pass (recorded=16.0 analytic=16.0); balanced n=2000 never/dr_reduced metric identities: pass; balanced n=2000 never/dr_reduced bias/6MCSE: pass observed=-0.0035512840938206358 target=0.0 |diff|=0.0035512840938206358 bound=0.03789449607916993; balanced n=2000 always/ipw true_value analytic: pass (recorded=19.0 analytic=19.0); balanced n=2000 always/ipw metric identities: pass; balanced n=2000 always/ipw bias/6MCSE: pass observed=0.0014799825314187416 target=0.0 |diff|=0.0014799825314187416 bound=0.09518445122857505; balanced n=2000 always/dr_full true_value analytic: pass (recorded=19.0 analytic=19.0); balanced n=2000 always/dr_full metric identities: pass; balanced n=2000 always/dr_full bias/6MCSE: pass observed=0.009145921754061408 target=0.0 |diff|=0.009145921754061408 bound=0.04545975421762033; balanced n=2000 always/dr_reduced true_value analytic: pass (recorded=19.0 analytic=19.0); balanced n=2000 always/dr_reduced metric identities: pass; balanced n=2000 always/dr_reduced bias/6MCSE: pass observed=0.0073328233011767455 target=0.0 |diff|=0.0073328233011767455 bound=0.04607290108319497; balanced n=2000 available/ipw true_value analytic: pass (recorded=19.5 analytic=19.5); balanced n=2000 available/ipw metric identities: pass; balanced n=2000 available/ipw bias/6MCSE: pass observed=-0.012105026686491811 target=0.0 |diff|=0.012105026686491811 bound=0.09681702645609652; balanced n=2000 available/dr_full true_value analytic: pass (recorded=19.5 analytic=19.5); balanced n=2000 available/dr_full metric identities: pass; balanced n=2000 available/dr_full bias/6MCSE: pass observed=0.008942500818344929 target=0.0 |diff|=0.008942500818344929 bound=0.043505845968176526; balanced n=2000 available/dr_reduced true_value analytic: pass (recorded=19.5 analytic=19.5); balanced n=2000 available/dr_reduced metric identities: pass; balanced n=2000 available/dr_reduced bias/6MCSE: pass observed=0.007149782938694525 target=0.0 |diff|=0.007149782938694525 bound=0.04412552177323751; balanced never ipw sqrt(n)SD T_500-T_1000: pass observed=0.46076485963934743 target=0.0 |diff|=0.46076485963934743 bound=3.4246141876226135; balanced never ipw sqrt(n)SD T_500-T_2000: pass observed=-0.2770675494088124 target=0.0 |diff|=0.2770675494088124 bound=3.494465835077847; balanced never ipw sqrt(n)SD T_1000-T_2000: pass observed=-0.7378324090481598 target=0.0 |diff|=0.7378324090481598 bound=3.451343603489428; balanced always ipw sqrt(n)SD T_500-T_1000: pass observed=0.6324135464810361 target=0.0 |diff|=0.6324135464810361 bound=4.217216725476077; balanced always ipw sqrt(n)SD T_500-T_2000: pass observed=0.0943335851771252 target=0.0 |diff|=0.0943335851771252 bound=4.267871193516177; balanced always ipw sqrt(n)SD T_1000-T_2000: pass observed=-0.5380799613039109 target=0.0 |diff|=0.5380799613039109 bound=4.208145695477892; balanced available ipw sqrt(n)SD T_500-T_1000: pass observed=0.02706506570870104 target=0.0 |diff|=0.02706506570870104 bound=4.27341245484668; balanced available ipw sqrt(n)SD T_500-T_2000: pass observed=-0.29486653137067975 target=0.0 |diff|=0.29486653137067975 bound=4.304059074092183; balanced available ipw sqrt(n)SD T_1000-T_2000: pass observed=-0.3219315970793808 target=0.0 |diff|=0.3219315970793808 bound=4.30150770760987",
+      "kind": "stochastic",
+      "seed": 8302026,
+      "status": "pass",
+      "test_id": "TEST-048"
+    },
+    {
+      "detail": "final-mode balanced plan before simulation: n=[500, 1000, 2000], B=1000, n_train=n_eval; replications=3000, estimate rows=27000, fit rows=6000; level2/level3 disabled",
+      "kind": "exact",
+      "seed": null,
+      "status": "pass",
+      "test_id": "TEST-023"
+    },
+    {
+      "detail": "replications=3000/3000; estimates=27000/27000; fit_diagnostics=6000/6000; summaries=27/27; independent fsum recompute of all cells: max relative diff=0.0",
+      "kind": "exact",
+      "seed": null,
+      "status": "pass",
+      "test_id": "TEST-032"
+    },
+    {
+      "detail": "[command: .venv/bin/python -m pytest -q tests/test_policies_logging.py::test_policy_registry_is_exact tests/test_pipeline_reproducibility.py::test_registries_are_exact tests/test_pipeline_reproducibility.py::test_forbidden_identifiers_are_rejected tests/test_pipeline_reproducibility.py::test_forbidden_options_are_unknown_keys tests/test_scope_exclusions.py; exit_code: 0] exact policy/estimator registries; forbidden identifiers refused; result: 25 passed in 0.17s",
+      "kind": "exact",
+      "seed": null,
+      "status": "pass",
+      "test_id": "TEST-001"
+    },
+    {
+      "detail": "[command: .venv/bin/python -m pytest -q tests/test_dgp.py::test_frozen_constants_match_config tests/test_dgp.py::test_conditional_mean_hand_table tests/test_dgp.py::test_treatment_effect_cells_do_not_depend_on_c1 tests/test_dgp.py::test_mean_bounds_are_8_and_30 tests/test_dgp.py::test_non_integer_c1_uses_exact_affine_form; exit_code: 0] hand-table conditional mean and effect cells; result: 8 passed in 0.14s",
+      "kind": "exact",
+      "seed": null,
+      "status": "pass",
+      "test_id": "TEST-002"
+    },
+    {
+      "detail": "[command: .venv/bin/python -m pytest -q tests/test_dgp.py::test_moment_hand_values tests/test_dgp.py::test_moment_identities_from_beta_shapes_on_full_range tests/test_dgp.py::test_invalid_beta_shapes_are_rejected; exit_code: 0] beta shapes and moment identities; result: 7 passed in 0.10s",
+      "kind": "exact",
+      "seed": null,
+      "status": "pass",
+      "test_id": "TEST-004"
+    },
+    {
+      "detail": "[command: .venv/bin/python -m pytest -q tests/test_policies_logging.py::test_probability_columns_by_context tests/test_policies_logging.py::test_every_context_action_cell tests/test_policies_logging.py::test_action_threshold_is_strictly_below_e1 tests/test_policies_logging.py::test_unconditional_e1_is_not_the_observed_denominator tests/test_policies_logging.py::test_frozen_logger_constants_match_config tests/test_independence.py::test_unequal_observed_action_propensity_cells tests/test_independence.py::test_balanced_logged_propensity_is_half; exit_code: 0] exact logger enumeration, observed-action propensity; result: 12 passed in 0.16s",
+      "kind": "exact",
+      "seed": null,
+      "status": "pass",
+      "test_id": "TEST-006"
+    },
+    {
+      "detail": "[command: .venv/bin/python -m pytest -q tests/test_policies_logging.py::test_actions_match_specification tests/test_policies_logging.py::test_available_depends_only_on_c2 tests/test_policies_logging.py::test_fixed_policies_ignore_every_covariate tests/test_policies_logging.py::test_probabilities_are_one_hot_in_a0_a1_order tests/test_policies_logging.py::test_row_order_is_preserved_under_permutation; exit_code: 0] fixed policies on mixed and permuted contexts; result: 12 passed in 0.11s",
+      "kind": "exact",
+      "seed": null,
+      "status": "pass",
+      "test_id": "TEST-008"
+    },
+    {
+      "detail": "[command: .venv/bin/python -m pytest -q tests/test_dgp.py::test_truth_matches_spec_and_independent_four_cell_integration tests/test_dgp.py::test_truth_matches_production_mu_and_policy_on_cell_grid tests/test_dgp.py::test_ordered_contrasts tests/test_dgp.py::test_truth_uses_no_data_and_is_invariant tests/test_dgp.py::test_sample_oracle_average_is_not_the_truth; exit_code: 0] analytic truths 16/19/19.5 against independent four-cell integration; result: 11 passed in 5.37s",
+      "kind": "exact",
+      "seed": null,
+      "status": "pass",
+      "test_id": "TEST-009"
+    },
+    {
+      "detail": "[command: .venv/bin/python -m pytest -q tests/test_ols_estimators.py::test_feature_order_matches_frozen_config tests/test_ols_estimators.py::test_design_equals_hand_written_matrix tests/test_ols_estimators.py::test_reduced_omits_exactly_the_two_interactions tests/test_ols_estimators.py::test_interactions_follow_the_supplied_actions; exit_code: 0] hand-written 7/5 column designs; result: 5 passed in 0.10s",
+      "kind": "exact",
+      "seed": null,
+      "status": "pass",
+      "test_id": "TEST-010"
+    },
+    {
+      "detail": "[command: .venv/bin/python -m pytest -q tests/test_ols_estimators.py::test_noiseless_fit_recovers_coefficients tests/test_ols_estimators.py::test_rank_deficient_fit_fails_without_fallback tests/test_ols_estimators.py::test_solver_rejects_singular_hand_design tests/test_ols_estimators.py::test_ill_conditioned_full_rank_fit_is_flagged_not_failed tests/test_ols_estimators.py::test_simulated_train_fit_matches_independent_qr tests/test_ols_estimators.py::test_no_inverse_or_penalized_solver_in_source; exit_code: 0] noiseless recovery, rank-deficient rejection, independent QR comparison; result: 16 passed in 0.12s",
+      "kind": "exact",
+      "seed": null,
+      "status": "pass",
+      "test_id": "TEST-011"
+    },
+    {
+      "detail": "[command: .venv/bin/python -m pytest -q tests/test_ols_estimators.py::test_t11_counterfactual_hand_values_and_policy_indexing; exit_code: 0] counterfactual interaction rebuild and policy indexing; result: 2 passed in 0.09s",
+      "kind": "exact",
+      "seed": null,
+      "status": "pass",
+      "test_id": "TEST-012"
+    },
+    {
+      "detail": "[command: .venv/bin/python -m pytest -q tests/test_ols_estimators.py::test_fit_uses_only_train_rewards tests/test_ols_estimators.py::test_fit_rejects_evaluation_batch tests/test_independence.py::test_role_barriers tests/test_independence.py::test_swapped_or_same_role_pairs_are_rejected tests/test_independence.py::test_training_data_cannot_be_relabelled_across_types tests/test_independence.py::test_same_data_in_both_roles_is_rejected; exit_code: 0] train-only fitting and role/lineage barriers; result: 6 passed in 0.16s",
+      "kind": "exact",
+      "seed": null,
+      "status": "pass",
+      "test_id": "TEST-013"
+    },
+    {
+      "detail": "[command: .venv/bin/python -m pytest -q tests/test_independence.py::test_t11_reward_perturbation_and_lineage; exit_code: 0] evaluation reward perturbation leaves fits/predictions unchanged; result: 2 passed in 0.11s",
+      "kind": "exact",
+      "seed": null,
+      "status": "pass",
+      "test_id": "TEST-014"
+    },
+    {
+      "detail": "[command: .venv/bin/python -m pytest -q tests/test_t15_t16_reconstructed.py::test_t15_actual_output_exclusions tests/test_t15_t16_reconstructed.py::test_t15_replication_rows_and_independent_estimates tests/test_pipeline_reproducibility.py::test_forbidden_identifiers_are_rejected tests/test_scope_exclusions.py; exit_code: 0] unsupported estimators rejected and absent from actual output rows; result: 18 passed in 0.19s",
+      "kind": "exact",
+      "seed": null,
+      "status": "pass",
+      "test_id": "TEST-015"
+    },
+    {
+      "detail": "[command: .venv/bin/python -m pytest -q tests/test_ols_estimators.py::test_t12_hand_unequal_and_hajek tests/test_ols_estimators.py::test_t12_balanced_and_unclipped; exit_code: 0] hand IPW with denominator n, unnormalized; result: 2 passed in 0.10s",
+      "kind": "exact",
+      "seed": null,
+      "status": "pass",
+      "test_id": "TEST-016"
+    },
+    {
+      "detail": "[command: .venv/bin/python -m pytest -q tests/test_ols_estimators.py::test_t12_hand_unequal_and_hajek tests/test_ols_estimators.py::test_t12_balanced_and_unclipped; exit_code: 0] unequal-propensity weight vector 1.25/5, balanced 2; result: 2 passed in 0.09s",
+      "kind": "exact",
+      "seed": null,
+      "status": "pass",
+      "test_id": "TEST-017"
+    },
+    {
+      "detail": "[command: .venv/bin/python -m pytest -q tests/test_ols_estimators.py::test_t13_hand_scores_and_out_of_range; exit_code: 0] hand DR scores; result: 2 passed in 0.09s",
+      "kind": "exact",
+      "seed": null,
+      "status": "pass",
+      "test_id": "TEST-018"
+    },
+    {
+      "detail": "[command: .venv/bin/python -m pytest -q tests/test_ols_estimators.py::test_t13_fitted_policies_and_rejections tests/test_t18.py::test_nine_estimates_match_independent_formulas_and_fixed_truth; exit_code: 0] fitted full/reduced DR against independent score audit; result: 3 passed in 0.13s",
+      "kind": "exact",
+      "seed": null,
+      "status": "pass",
+      "test_id": "TEST-019"
+    },
+    {
+      "detail": "[command: .venv/bin/python -m pytest -q tests/test_ols_estimators.py::test_t12_invalid_propensity_rejected_before_division tests/test_ols_estimators.py::test_t12_invalid_target_rejected tests/test_independence.py::test_invalid_propensity_values_are_rejected tests/test_independence.py::test_wrong_logged_propensity_is_rejected tests/test_independence.py::test_using_e1_for_action_zero_is_rejected tests/test_independence.py::test_e1_equal_to_one_is_rejected tests/test_t18.py::test_zero_propensity_after_valid_replication_fails_closed; exit_code: 0] invalid propensity and target rejection; result: 26 passed in 0.24s",
+      "kind": "exact",
+      "seed": null,
+      "status": "pass",
+      "test_id": "TEST-020"
+    },
+    {
+      "detail": "[command: .venv/bin/python -m pytest -q tests/test_ols_estimators.py::test_t11_no_clipping tests/test_ols_estimators.py::test_t12_balanced_and_unclipped tests/test_ols_estimators.py::test_t13_hand_scores_and_out_of_range; exit_code: 0] no clipping of predictions or estimates; result: 5 passed in 0.12s",
+      "kind": "exact",
+      "seed": null,
+      "status": "pass",
+      "test_id": "TEST-021"
+    },
+    {
+      "detail": "[command: .venv/bin/python -m pytest -q tests/test_failure_integration.py tests/test_ols_estimators.py::test_malformed_design_inputs_are_rejected tests/test_ols_estimators.py::test_malformed_ols_designs_are_rejected tests/test_ols_estimators.py::test_t12_nan_reward_and_train_rejected tests/test_independence.py::test_misaligned_shapes_are_rejected tests/test_independence.py::test_wrong_context_columns_are_rejected tests/test_independence.py::test_invalid_values_are_rejected tests/test_independence.py::test_error_carries_run_context tests/test_t18.py::test_rank_deficient_train_fixture_late_in_plan_fails_closed; exit_code: 0] typed rejection of malformed inputs with contextual run failure log; result: 97 passed in 0.33s",
+      "kind": "exact",
+      "seed": null,
+      "status": "pass",
+      "test_id": "TEST-022"
+    },
+    {
+      "detail": "[command: .venv/bin/python -m pytest -q tests/test_t18.py::test_nine_rows_reference_one_evaluation_split tests/test_t18.py::test_pairing_audit_detects_regenerated_evaluation_data; exit_code: 0] nine rows share one evaluation split; result: 2 passed in 0.11s",
+      "kind": "exact",
+      "seed": null,
+      "status": "pass",
+      "test_id": "TEST-024"
+    },
+    {
+      "detail": "[command: .venv/bin/python -m pytest -q tests/test_pipeline_reproducibility.py::test_literal_spawn_keys_and_split_ids tests/test_pipeline_reproducibility.py::test_full_planned_grid_keys_are_unique_and_exact tests/test_pipeline_reproducibility.py::test_core_grid_keys_are_unique_and_balanced_only tests/test_pipeline_reproducibility.py::test_mapping_is_invariant_to_iteration_order tests/test_pipeline_reproducibility.py::test_draws_are_invariant_to_creation_and_consumption_order tests/test_pipeline_reproducibility.py::test_stream_code_has_no_fragile_seeding; exit_code: 0] stream-key uniqueness and order invariance; result: 6 passed in 6.28s",
+      "kind": "exact",
+      "seed": null,
+      "status": "pass",
+      "test_id": "TEST-025"
+    },
+    {
+      "detail": "[command: .venv/bin/python -m pytest -q tests/test_pipeline_reproducibility.py::test_same_key_replays_identically tests/test_pipeline_reproducibility.py::test_different_base_seed_gives_different_draws tests/test_pipeline_reproducibility.py::test_each_key_component_gives_different_draws tests/test_pipeline_reproducibility.py::test_streams_ignore_and_do_not_touch_global_rng tests/test_t18.py::test_saved_smoke_replays_byte_identically; exit_code: 0] same-key replay and different-seed difference; result: 15 passed in 0.18s",
+      "kind": "exact",
+      "seed": null,
+      "status": "pass",
+      "test_id": "TEST-026"
+    },
+    {
+      "detail": "[command: .venv/bin/python -m pytest -q tests/test_metrics.py::test_hand_scored_three_replication_cells tests/test_metrics.py::test_zero_bias_and_zero_error_cells tests/test_metrics.py::test_variance_denominator_is_b_minus_one_not_b; exit_code: 0] hand-scored bias/variance/RMSE/MCSE; result: 3 passed in 0.08s",
+      "kind": "exact",
+      "seed": null,
+      "status": "pass",
+      "test_id": "TEST-027"
+    },
+    {
+      "detail": "[command: .venv/bin/python -m pytest -q tests/test_metrics.py::test_rmse_identity_and_independent_recomputation_larger_b tests/test_metrics.py::test_rmse_is_not_sd_when_biased; exit_code: 0] RMSE decomposition identity; result: 2 passed in 0.09s",
+      "kind": "exact",
+      "seed": null,
+      "status": "pass",
+      "test_id": "TEST-028"
+    },
+    {
+      "detail": "[command: .venv/bin/python -m pytest -q tests/test_metrics.py::test_mcse_uses_replication_count_not_evaluation_rows; exit_code: 0] MCSE uses replication count; result: 1 passed in 0.10s",
+      "kind": "exact",
+      "seed": null,
+      "status": "pass",
+      "test_id": "TEST-029"
+    },
+    {
+      "detail": "[command: .venv/bin/python -m pytest -q tests/test_metrics.py::test_truth_conflicts_rejected tests/test_metrics.py::test_estimate_truth_conflicts_rejected tests/test_metrics.py::test_output_order_independent_of_input_and_truth_order tests/test_dgp.py::test_join_is_one_to_one_under_scrambled_rows_and_ids tests/test_dgp.py::test_join_rejects_unknown_or_malformed_ids tests/test_dgp.py::test_invalid_truth_tables_are_rejected; exit_code: 0] one-to-one truth join and conflict rejection; result: 26 passed in 0.14s",
+      "kind": "exact",
+      "seed": null,
+      "status": "pass",
+      "test_id": "TEST-030"
+    },
+    {
+      "detail": "[command: .venv/bin/python -m pytest -q tests/test_t18.py::test_saved_tables_roundtrip_exactly tests/test_t18.py::test_malformed_estimates_rejected tests/test_t18.py::test_version_and_lineage_drift_rejected tests/test_t15_t16_reconstructed.py::test_t16_float64_csv_roundtrip_is_bit_exact tests/test_t15_t16_reconstructed.py::test_t16_malformed_cells_are_rejected; exit_code: 0] table roundtrip and malformed rejection; result: 27 passed in 0.44s",
+      "kind": "exact",
+      "seed": null,
+      "status": "pass",
+      "test_id": "TEST-031"
+    },
+    {
+      "detail": "[command: .venv/bin/python -m pytest -q tests/test_t18.py::test_two_runs_hash_match_and_mixing_is_refused tests/test_t18.py::test_manifest_version_and_null_fields_rejected tests/test_t15_t16_reconstructed.py::test_t16_two_runs_overwrite_and_merge_are_refused tests/test_t15_t16_reconstructed.py::test_t16_post_write_tampering_is_detected; exit_code: 0] hash manifest, overwrite and mixed-run refusal; result: 11 passed in 0.88s",
+      "kind": "exact",
+      "seed": null,
+      "status": "pass",
+      "test_id": "TEST-033"
+    },
+    {
+      "detail": "[command: .venv/bin/python -m pytest -q tests/test_t18.py::test_zero_propensity_after_valid_replication_fails_closed tests/test_t18.py::test_rank_deficient_train_fixture_late_in_plan_fails_closed tests/test_t18.py::test_late_estimator_failure_discards_partial_replication tests/test_t18.py::test_failed_replication_cannot_be_relabelled_or_omitted; exit_code: 0] injected failures after earlier successes mark the run failed; result: 4 passed in 0.38s",
+      "kind": "exact",
+      "seed": null,
+      "status": "pass",
+      "test_id": "TEST-036"
+    },
+    {
+      "detail": "[command: .venv/bin/python -m pytest -q tests/test_scope_exclusions.py; exit_code: 0] static exclusion of rejected method families; result: 2 passed in 0.01s",
+      "kind": "exact",
+      "seed": null,
+      "status": "pass",
+      "test_id": "TEST-045"
+    },
+    {
+      "detail": "[command: .venv/bin/python -m pytest -q tests/test_pipeline_reproducibility.py::test_every_frozen_value_mutation_is_rejected tests/test_pipeline_reproducibility.py::test_every_missing_key_is_rejected tests/test_pipeline_reproducibility.py::test_unknown_key_rejected_in_every_object tests/test_pipeline_reproducibility.py::test_final_mode_rejects_other_replication_counts tests/test_pipeline_reproducibility.py::test_smoke_can_never_claim_completion tests/test_pipeline_reproducibility.py::test_validate_config_detects_forced_tampering; exit_code: 0] frozen configuration mutation rejection; result: 493 passed in 0.88s",
+      "kind": "exact",
+      "seed": null,
+      "status": "pass",
+      "test_id": "TEST-046"
+    },
+    {
+      "detail": "[command: python -m venv; pip install -r requirements.lock; pip check; python -m adaptivehealth.run ... --smoke; .venv/bin/python -m pytest -q tests/test_t18.py::test_cli_smoke_in_clean_directory tests/test_t18.py::test_interrupted_commit_leaves_no_partial_output; exit_code: 0] fresh-venv smoke exit 0, output:  \"estimates_expected\": 27, \"estimates_planned\": 9, \"fit_diagnostics\": 2, \"fit_diagnostics_expected\": 6, \"fit_diagnostics_planned\": 2, \"replications_expected\": 3, \"replications_planned\": 1, \"replications_present\": 1, \"summaries\": 0, \"truths\": 3}, \"experiment_id\": \"clean-smoke\", \"output_dir\": \"/tmp/tmpgfwddkbl/clean-smoke\", \"run_status\": \"smoke_only\", \"runtime_seconds\": 0.094, \"storage_bytes\": 7065} | CLI smoke/no half-written output; result: 3 passed in 0.27s; final B=1000 counts are checked by TEST-032 in the core run itself",
+      "kind": "exact",
+      "seed": null,
+      "status": "pass",
+      "test_id": "TEST-047"
+    },
+    {
+      "detail": "post-core deliverable check; not executed at T22 and not claimed",
+      "kind": "exact",
+      "seed": null,
+      "status": "deferred",
+      "test_id": "TEST-034"
+    },
+    {
+      "detail": "post-core deliverable check; not executed at T22 and not claimed",
+      "kind": "exact",
+      "seed": null,
+      "status": "deferred",
+      "test_id": "TEST-037"
+    },
+    {
+      "detail": "post-core deliverable check; not executed at T22 and not claimed",
+      "kind": "exact",
+      "seed": null,
+      "status": "deferred",
+      "test_id": "TEST-038"
+    },
+    {
+      "detail": "post-core deliverable check; not executed at T22 and not claimed",
+      "kind": "exact",
+      "seed": null,
+      "status": "deferred",
+      "test_id": "TEST-039"
+    },
+    {
+      "detail": "post-core deliverable check; not executed at T22 and not claimed",
+      "kind": "exact",
+      "seed": null,
+      "status": "deferred",
+      "test_id": "TEST-049"
+    },
+    {
+      "detail": "every mandatory TEST ID recorded; no failures or unresolved reviews",
+      "kind": "exact",
+      "seed": null,
+      "status": "pass",
+      "test_id": "TEST-035"
+    }
+  ],
+  "warnings": []
+}

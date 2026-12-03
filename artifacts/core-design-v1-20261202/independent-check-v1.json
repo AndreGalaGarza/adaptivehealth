@@ -1,0 +1,36 @@
+{
+  "independent_recomputation": {
+    "estimates_compared": 27000,
+    "fit_rows": 6000,
+    "max_relative_estimate_difference": 6.133128004110759e-15,
+    "max_relative_summary_difference": 2.220446049250313e-16,
+    "replications_regenerated": 3000,
+    "summary_cells": 27,
+    "tolerance": {
+      "estimate": 1e-09,
+      "summary": 1e-09
+    }
+  },
+  "problems": [],
+  "replay": {
+    "diagnostics/fit_diagnostics.csv": {
+      "identical_modulo_experiment_id": true,
+      "sha256_normalized": "fce7adba2a24742ceb7d67e46b5b388db7586e66fb85e15eebb3d33c0c5f7870"
+    },
+    "estimates.csv": {
+      "identical_modulo_experiment_id": true,
+      "sha256_normalized": "46bc8471662be3abf8e5cbbf93c58b8d9319ee627ad6d9f39cef122bae6eb58f"
+    },
+    "summaries.csv": {
+      "identical_modulo_experiment_id": true,
+      "sha256_normalized": "76ff64521be7a61dd80490a880ffea742eaddf4b87f06b52f20199372b204f65"
+    },
+    "truths.csv": {
+      "identical_modulo_experiment_id": true,
+      "sha256_normalized": "fcd39530b563bb5f25fadf7eb5611a8cf1f667ca7b1871b9676e6b3a1f4912fe"
+    }
+  },
+  "replay_run": "core-replay-v1-20261202",
+  "run": "core-design-v1-20261202",
+  "status": "pass"
+}

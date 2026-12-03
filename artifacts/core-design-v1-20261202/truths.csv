@@ -1,0 +1,4 @@
+design_version,policy,policy_version,true_value,truth_method,reference_mcse
+design_v1,never,policy_v1,16.0,analytic_exact,0.0
+design_v1,always,policy_v1,19.0,analytic_exact,0.0
+design_v1,available,policy_v1,19.5,analytic_exact,0.0
