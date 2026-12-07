@@ -32,7 +32,7 @@ for metric in ('rmse','bias'):
  ax.set_title('Send if available: '+('policy-value RMSE' if metric=='rmse' else 'bias ± 1 Monte Carlo SE'),fontsize=18,loc='left')
  if metric=='bias': ax.axhline(0,color='#555555',linewidth=1)
  ax.grid(axis='y',alpha=.2);ax.tick_params(labelsize=14);ax.legend(fontsize=14,frameon=False,ncol=3,loc='upper right')
- fig.text(.12,.005,'1,000 replications per sample size; synthetic randomized logs. '+('Bars: uncertainty of simulated bias, not confidence intervals for a policy value.' if metric=='bias' else 'Lower RMSE means greater point accuracy.'),fontsize=11)
+ fig.text(.12,.005,'1,000 replications per sample size; synthetic randomized logs. '+('Bars: ±1 MCSE of bias; not policy-value confidence intervals.' if metric=='bias' else 'Lower RMSE means greater point accuracy.'),fontsize=11)
  fig.tight_layout(rect=(0,.045,1,1));fig.savefig(out/(metric+'.png'),facecolor='white');plt.close(fig)
 '''
     subprocess.run([str(R/'.venv/bin/python'),'-c',plot,str(R),str(td)],check=True)
