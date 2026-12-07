@@ -24,3 +24,13 @@ approvals, the T12 and T13 approvals, and the owner execution amendment of Decem
 - [ ] The tool list above is complete and accurate.
 
 Signature and date: ______________________
+
+## December 7, 2026 presentation preparation
+
+OpenAI Codex reviewed saved simulation evidence and the existing deck, created the final
+presentation by adapting the existing AI-assisted slides and replacing two multipanel
+figures with single-panel plots derived from the saved summary data, and prepared
+`PROJECT_STATUS.md` and `presentation/PRESENTATION_GUIDE.md`. The final PDF was assembled
+from the earlier PowerPoint-exported PDF with matching updated chart images. The presenter
+must review the deck, verify references and numerical interpretations, and take responsibility
+for the presentation. No final-report content was generated in this session.
