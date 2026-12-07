@@ -85,3 +85,9 @@ Codex can perform further technical fixes to the authorized presentation if a de
 - **Slides:** READY FOR PERSONAL REVIEW; fresh PPTX rendering remains unverified in this environment.
 - **Oral delivery:** NOT YET VERIFIED; rehearsal and independent understanding required.
 - **Actual submission:** NOT VERIFIED; no sharing or email claimed.
+
+## Session verification notes
+
+The three slide citations were checked against publication records: [Horvitz and Thompson (1952)](https://doi.org/10.1080/01621459.1952.10483446), [Dudík and colleagues (2014)](https://imstat.org/publications/sts/sts_29_4/STS_29_4.pdf#page=8), and [Klasnja and colleagues (2015)](https://pubmed.ncbi.nlm.nih.gov/26651463/). The existing deck's automated checks passed before adaptation (39 table/truth cells checked); the revised deck retained those tables. Its two single-panel plots are regenerated directly from the same summary CSV. The revised PPTX and PDF each contain 12 pages/slides and the prescribed five visuals. All PDF pages were rendered and inspected, including a full-size check of the revised bias plot.
+
+A new full-suite test run was started in this environment but stopped early while still progressing; it is **not** a new passing full-suite claim. The historical test logs and saved independent checks remain the evidence for the experiment; no simulation code was changed in this session.
